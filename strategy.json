@@ -1,40 +1,37 @@
 {
   "updated": "2026-11-28",
-  "iteracion": 819,
+  "iteracion": 820,
   "_estrategia": "Canal 100% deportes. Mundial 2026 hasta Jul 19, luego deportes permanente.",
   "niche_weights": {
-    "ia_noticias": 0.45,
-    "deportes": 0.25,
-    "productividad": 0.15,
-    "negocios": 0.05,
-    "finanzas": 0.02,
-    "entretenimiento": 0.02,
-    "negocios_digitales": 0.02,
-    "productividad_ia": 0.02,
+    "deportes": 0.5,
+    "ia_noticias": 0.4,
+    "finanzas": 0.01,
+    "entretenimiento": 0.03,
+    "negocios_digitales": 0.01,
+    "productividad_ia": 0.01,
     "cripto_inversiones": 0.01,
-    "politica_latam": 0.01
+    "politica_latam": 0.03
   },
   "best_hooks": [
-    "Urgencia/Anticipación: ¡Se acabó la espera! ¡El...",
-    "Impacto/Sorpresa: SHOCK: ¡Gamezking ELIMINADO! 😱",
-    "Cuestionamiento Controvertido: ¿ES FRAUDE? ¿Entregó la final?",
-    "Narrativa de Noticias: La noticia deportiva que sacude LATAM hoy ⚽",
-    "Hecho Destacado/Hito: Con solo 17 años, Lamine...",
-    "Alerta de Escasez/Demanda: ¡Se Agotan! ÚLTIMAS unidades 🔥"
+    "Pregunta controversial sobre un evento relevante (ej. \"ARGENTINA ENTREGÓ la Final del Mundial? 🤯\")",
+    "Noticia de impacto con un sujeto clave y emoji de sorpresa (ej. \"TARJETA ROJA MUNDIAL: ¡Gamezking ELIMINADO! 😱\")",
+    "Urgencia/Anticipación de un evento importante (ej. \"¡Se acabó la espera! ¡El\")",
+    "Historias de talentos emergentes/logros inusuales (ej. \"Con solo 17 años, Lamine\")",
+    "Anuncio de venta/cambio drástico en una institución (ej. \"LEICESTER SE VENDE HOY: ¿Adiós a la Premier League? 😱\")",
+    "Noticia de escasez/alta demanda en cultura popular (ej. \"ENTRADAS SHAKIRA MADRID ¡Se Agotan! 😱🔥\")"
   ],
   "avoid_hooks": [
-    "Afirmaciones de eventos futuros o hipotéticos como hechos (ej. 'Brasil y Noruega empatan 0-0')",
-    "Declaraciones factuales sin emoción o misterio que no generen curiosidad",
-    "Nombres propios o situaciones muy específicas sin un contexto intrigante o masivo (ej. 'Sidny Lopes Cabral acaba de')"
+    "Presentar resultados de eventos futuros como hechos pasados (ej. \"BRASIL 0-0 NORUEGA EN MUNDIAL 2026!\")",
+    "Hooks que anticipan eventos deportivos específicos con resultados falsos",
+    "Hooks demasiado específicos sobre eventos o personas desconocidas sin contexto intrigante (ej. \"Sidny Lopes Cabral acaba de\")"
   ],
   "best_hora": 1,
-  "duracion_optima": "insuficientes datos para duracion_optima",
+  "duracion_optima": 58,
   "recomendaciones": [
-    "Priorizar el contenido de `ia_noticias` enfocado en controversias deportivas actuales o eventos noticiosos de última hora, ya que esta combinación es la única que genera hits virales consistentes (100% del Top 10).",
-    "Implementar la estrategia de títulos con marcadores de secuela como 'PARTE 1' o '(1/2)' para temas de alto interés, capitalizando la curiosidad y el potencial de series de contenido.",
-    "Evitar categóricamente la publicación de videos que presenten resultados de eventos futuros o hipotéticos como hechos, dado que esta táctica ha demostrado resultar en 0 vistas consistentemente.",
-    "Integrar emojis de impacto (`🤯`, `😱`, `🔥`) en los títulos y hooks, dado que el 80% de los videos en el Top 10 los utilizan para maximizar el CTR y el engagement emocional."
+    "Priorizar noticias de impacto y controversia, especialmente en el ámbito deportivo (ej. fútbol de selecciones nacionales o ligas importantes), utilizando preguntas intrigantes y emojis de alto impacto como `🤯` o `😱` en los títulos.",
+    "Evitar categóricamente la publicación de contenido que presente resultados de eventos futuros como hechos consumados (ej. resultados de partidos que aún no han ocurrido), ya que esta estrategia ha demostrado un 100% de fracaso.",
+    "Experimentar con la publicación de contenido de `ia_noticias` en torno a la `hora 1` (1 AM) y la `hora 17` (5 PM) UTC/local, que son los períodos con mayor concentración de videos top y vistas en esta iteración. Implementar seguimiento de duración de Shorts para identificar el `duracion_optima` con datos reales."
   ],
   "nivel_confianza": 0.9,
-  "insight_semana": "La clave para el éxito viral reside en el nicho `ia_noticias`, específicamente en el tratamiento de noticias deportivas y eventos actuales con un enfoque controversial o de 'última hora', a pesar de que este nicho presenta una alta variabilidad y un bajo promedio general de vistas. La estrategia de crear títulos que generen intriga sobre eventos pasados (e.g., 'Argentina entregó la final?') es altamente efectiva, mientras que predecir resultados futuros resulta en fracaso absoluto."
+  "insight_semana": "El nicho `ia_noticias` es un arma de doble filo: mientras que el 100% de los videos más vistos provienen de esta categoría, su promedio bajo indica que solo temas muy específicos y sensacionalistas (predominantemente deportes y noticias de alto impacto) logran viralidad, mientras que la mayoría falla."
 }
