@@ -1,190 +1,187 @@
 {
   "updated": "2026-11-28",
   "hook_formulas": [
-    "Comparación Directa [X] vs [Y] con Pregunta de Superioridad o Preferencia (ej. 'AI ASMR vs Traditional ASMR Which is Better')",
+    "Comparación Directa [X] vs [Y] con Pregunta de Superioridad o Preferencia (ej. 'AI ASMR vs Traditional ASMR Which is Better?')",
     "Afirmación Exagerada o Impactante sobre un Tema con Emojis de Shock/Humor (ej. 'A.I. is getting way too Realistic 💀😂')",
     "Relato Humorístico o Relatable de Situación Cotidiana con Emojis Emocionales (ej. 'Mamá quería ahorrar 🙈🤭')",
     "POV: Escenario Hipotético, Dramático o Irónico con Emoji de Reflexión o Humor (ej. 'POV: Ai shuts off in 10 years…💀')",
     "Declaración de Habilidad o Beneficio Sorprendente de una Herramienta/Concepto (ej. 'Esta inteligencia artificial hace magia con tus dibujos')",
     "Pregunta Abierta que Plantea un Dilema Personal o Verificación de Realidad con Emoji Relevante (ej. '¿Qué Camino Tomarías Tú? 🛣️')",
-    "Contraste 'Antes vs Ahora' con Humor o Resaltando una Evolución Visual (ej. 'Antes Va Ahora 🤭😂')",
-    "Identificación con un Rol, Situación o Sentimiento Universal/Absurdo con Humor (ej. 'Soy solo una chica 🎀🤣✨', 'Mis sueños cuando me como toda la olla de frijoles 🤣')",
-    "Advertencia o Exposición de Engaño/Error Común con Consecuencia Directa (ej. 'EL TRADING ES UNA MENTIRA ⚠️', 'Scammer Watches $455K Disappear')",
-    "Pregunta Desafiante que Cuestiona una Creencia Popular o Demanda Prueba (ej. 'CARTERA PARA AHORRAR DINERO, SERA VERDAD? PONGAMOSLO A PRUEBA')",
-    "Cita, Diálogo o Referencia Cultural Icónica Aplicada a un Nuevo Contexto (ej. 'Puedes Lograrlo - Nemo', 'Yo soy el Dueño - Batman')",
-    "Presentación de Idea, Producto o Descubrimiento Novedoso/Raro (ej. 'Handmade bookmarks business idea💡', 'The Mini Brands Bitcoin Bag Is Real!')"
+    "Pregunta Retórica/Verificación de Un Rumor/Mito ('¿SERÁ VERDAD? PONGAMOSLO A PRUEBA') (ej. 'CARTERA PARA AHORRAR DINERO, SERA VERDAD? PONGAMOSLO A PRUEBA')",
+    "Idea de Negocio Práctica/Innovadora + Emoji de Idea (ej. 'Handmade bookmarks business idea💡')",
+    "Lista Top [Número] de [Cosa Exitosa] + Prueba Social/Cifra Impactante (ej. 'My Top 5 Winning Products ($500M)')",
+    "Afirmación Controversial/Desmitificadora con Emoji de Alerta (ej. 'EL TRADING ES UNA MENTIRA ⚠️')",
+    "Mensaje Motivacional/Inspirador con Referencia Cultural (ej. 'Puedes Lograrlo - Nemo')",
+    "Revelación de un Misterio/Confirmación de un Rumor (ej. 'The Mini Brands Bitcoin Bag Is Real!')"
   ],
   "title_patterns": [
-    "[Afirmación Impactante] + [Emojis Emocionales/Humor] + (CTA Opcional de Retención) (ej. 'A.I. is getting way too Realistic 💀😂 ( Watch till the end )')",
-    "[Situación Humorística/Relatable] + [Emojis Relevantes] + (#shorts) (ej. 'Mamá quería ahorrar 🙈🤭 #shorts')",
-    "[Pregunta de Dilema/Verificación] + [Emoji Visual] + (#Hashtags de Tema) (ej. '¿Qué Camino Tomarías Tú? 🛣️ #Ahorro #Finanzas #Shorts')",
-    "POV: [Escenario Descriptivo] + [Emoji de Contexto] + (#Hashtags de Tema) (ej. 'POV: Ai shuts off in 10 years…💀 #theboys #shorts')",
-    "[Declaración de Capacidad/Beneficio] + [Objeto/Concepto] + (#Hashtags de Tema) (ej. 'Esta inteligencia artificial hace magia con tus dibujos #shorts')",
-    "[Comparación X vs Y] + [Pregunta de Superioridad/Elección] (ej. 'AI ASMR vs Traditional ASMR Which is Better')",
-    "[Frase o Cita Conocida] - [Referencia] + (#Hashtags de Tema Viral) (ej. 'Puedes Lograrlo - Nemo #shorts #viral #bitcoin')",
-    "[Exposición de Proceso/Producto/Idea] + [Adjetivo de Interés/Valor] + (#Hashtags de Tema) (ej. 'Handmade bookmarks business idea💡 #shorts #businessidea')"
+    "[Tema] vs [Tema] + [Pregunta de Comparación] (ej. 'AI ASMR vs Traditional ASMR Which is Better...')",
+    "[Afirmación Impactante] + [Emoji de Shock/Humor] + (CTA opcional) (ej. 'A.I. is getting way too Realistic 💀😂 (Watch till the end)')",
+    "[Situación Relatable/Humorística] + [Emojis Emocionales] (ej. 'Mamá quería ahorrar 🙈🤭')",
+    "POV: [Escenario Dramático/Hipotético] + [Emoji] (ej. 'POV: Ai shuts off in 10 years…💀')",
+    "[Declaración de Beneficio/Habilidad] + [Herramienta/Concepto] (ej. 'Esta inteligencia artificial hace magia con tus dibujos')",
+    "[Pregunta Dilema/Desafío] + [Emoji Relevante] (ej. '¿Qué Camino Tomarías Tú? 🛣️')",
+    "[Idea/Solución] + [Nicho/Beneficio] + [Emoji] (ej. 'Handmade bookmarks business idea💡')",
+    "[Cifra Impactante] + [Descripción de Contenido/Logro] (ej. '100M views pyramid in a cage puzzle')"
   ],
-  "palabras_prohibidas": [
-    "Tutorial completo",
-    "Guía definitiva",
-    "Conferencia sobre",
-    "Principios de",
-    "Estudio avanzado",
-    "Optimización de",
-    "Estrategias para",
-    "Análisis detallado",
-    "Conceptos fundamentales",
-    "Aspectos críticos"
-  ],
+  "palabras_prohibidas": [],
   "palabras_clave_virales": [
     "#shorts",
-    "humor",
-    "funny",
-    "comedia",
     "AI",
     "IA",
-    "inteligencia artificial",
+    "humor",
+    "comedia",
+    "funny",
+    "ahorrar",
+    "ahorro",
+    "finanzas",
+    "invertir",
     "viral",
     "viralvideo",
-    "ahorro",
-    "ahorrar",
-    "dinero",
-    "finanzas",
-    "bitcoin",
-    "mamá",
+    "tiktokvideo",
     "latina",
-    "😱💀😂🤭🤣✨🛣️🎀🔥⚠️😳💵"
+    "peru",
+    "bitcoin",
+    "cripto",
+    "negocios",
+    "businessidea",
+    "fyp",
+    "mama",
+    "trend",
+    "trending",
+    "music",
+    "mba"
   ],
-  "estructura_gancho_optima": "El gancho óptimo inicia con una explosión emocional (humor, shock, curiosidad intensa o identificación instantánea) o una pregunta directa que interpela al espectador. Esto se logra con una frase muy corta y punchy, o una situación relatable, casi siempre acompañada de emojis que amplifican la emoción y sirven como anclaje visual. La estructura busca generar una expectativa inmediata de sorpresa, un giro humorístico, una validación personal o una revelación, impulsando al espectador a quedarse para la resolución o el 'punchline'.",
+  "estructura_gancho_optima": "Comienza con una afirmación impactante, una pregunta directa que genere curiosidad o un escenario relatable/humorístico, seguido de un elemento visual o sonoro que refuerce el impacto inicial. Incorpora emojis relevantes para comunicar la emoción o el tema central de forma instantánea. Frecuentemente, se presenta un dilema, una comparación, una revelación o una situación que la audiencia pueda reconocer y conectar emocionalmente.",
   "duracion_optima_segundos": 58,
-  "insight_clave": "El factor clave de virales en Shorts es la activación emocional instantánea y la capacidad de ser altamente 'rewatchable' o compartible. Esto se logra mediante micro-narrativas de alto impacto emocional (humor universal, shock, curiosidad intensa o identificación personal) entregadas en los primeros 1-3 segundos, a menudo potenciadas por un uso estratégico de emojis en el título y miniaturas, así como por un ritmo de edición vertiginoso que no deja espacio para el aburrimiento, llevando a una resolución rápida o un 'punchline' sorprendente.",
-  "recomendacion_thumbnail": "El thumbnail debe ser un fotograma clave del video que congele el momento de mayor impacto emocional, humorístico o de sorpresa. Debe contener emojis grandes y relevantes que refuercen la emoción del título y sirvan como señal visual directa. Se recomienda la inclusión de caras humanas con expresiones exageradas, contrastes visuales fuertes, o elementos icónicos del tema (ej. símbolos de cripto, logos de IA, dinero). El texto superpuesto en el thumbnail debe ser mínimo, legible y que complemente el gancho del título, evitando el spam de información.",
+  "insight_clave": "La viralidad se dispara al combinar la inmediatez y el formato corto con un potente gancho emocional o de curiosidad que es altamente relatable o impactante. Se utilizan referencias culturales populares (memes, películas), humor absurdo o situaciones cotidianas exageradas, a menudo reforzadas por el uso estratégico de emojis, para generar una conexión instantánea y un deseo de compartir o comentar, sin requerir una gran inversión de tiempo por parte del espectador.",
+  "recomendacion_thumbnail": "Los thumbnails más efectivos son aquellos que capturan la esencia del gancho inicial y la emoción del video. Esto incluye: rostros con expresiones exageradas de shock, risa o confusión; gráficos o imágenes que representen la comparación (X vs Y); un objeto central o un texto impactante que resuma la idea principal del video (ej. 'IA Mágica' o 'Ahorro Mamá'); y el uso prominente de emojis que aparecen en el título o descripción para reforzar el mensaje emocional.",
   "patrones_por_nicho": {
     "ia_noticias": {
       "hooks": [
-        "Comparación Directa + Pregunta de Superioridad (ej. 'AI ASMR vs Traditional ASMR Which is Better')",
-        "Afirmación Exagerada sobre Realismo de IA + Emojis de Shock (ej. 'A.I. is getting way too Realistic 💀😂')",
-        "POV: Escenario Hipotético Dramático/Irónico con IA (ej. 'POV: Ai shuts off in 10 years…💀')"
+        "Comparación Directa (AI vs. Tradicional) con pregunta de superioridad.",
+        "Afirmación Exagerada sobre el realismo/futuro de la IA + Emojis de shock/humor.",
+        "POV: Escenario hipotético/dramático con IA."
       ],
       "topics": [
-        "Realismo y Capacidad Sorprendente de la IA",
-        "Impacto y Futuro de la IA (dramático o humorístico)",
-        "Usos Creativos y Novedosos de la IA (ASMR, edición, sueños)"
+        "El realismo y avance de la IA.",
+        "Aplicaciones novedosas de la IA (ASMR, edición de imágenes).",
+        "Escenarios futuros o distópicos relacionados con la IA."
       ]
     },
     "finanzas": {
       "hooks": [
-        "Relato Humorístico de Situación Cotidiana de Ahorro (ej. 'Mamá quería ahorrar 🙈🤭')",
-        "Pregunta de Dilema Personal sobre Decisiones Financieras (ej. '¿Qué Camino Tomarías Tú? 🛣️')",
-        "Cuestionamiento de Producto o Práctica Común (ej. 'CARTERA PARA AHORRAR DINERO, SERA VERDAD?')"
+        "Relato humorístico o relatable sobre hábitos de ahorro/dinero + Emojis.",
+        "Pregunta abierta que plantea un dilema financiero o de inversión.",
+        "Verificación de un rumor/mito sobre ahorro o productos financieros ('¿Será verdad?')."
       ],
       "topics": [
-        "Ahorro de Dinero (a menudo con humor)",
-        "Decisiones de Inversión y Finanzas Personales",
-        "Críticas o Advertencias sobre Prácticas Financieras Engañosas"
+        "Ahorro y cómo la gente (especialmente mamás) lo gestiona con humor.",
+        "Dilemas de inversión y finanzas personales (interés compuesto, pagos chiquitos).",
+        "Humor sobre situaciones cotidianas relacionadas con el dinero."
       ]
     },
     "negocios_digitales": {
       "hooks": [
-        "Presentación de Idea de Negocio Novedosa o de Alto Potencial (ej. 'Handmade bookmarks business idea💡')",
-        "Exposición de Realidades o Mitos sobre Negocios/Mercados (ej. 'EL TRADING ES UNA MENTIRA ⚠️')",
-        "Preguntas Intriga sobre Marcas, Figuras o Conceptos de Negocios (ej. 'What are the brands owned by Titan?')"
+        "Idea de Negocio Práctica/Innovadora + Emoji de Idea.",
+        "Lista Top [Número] de [Cosa Exitosa] + Prueba Social/Cifra Impactante (ej. 'Winning Products $500M').",
+        "Pregunta directa de 'Cómo hacer...' (Tutorial/Consejo rápido)."
       ],
       "topics": [
-        "Ideas de Negocio y Emprendimiento",
-        "E-commerce y Productos Ganadores",
-        "Análisis o Crítica de Modelos de Negocio/Inversión"
+        "Ideas de negocio (manualidades, irónicas).",
+        "E-commerce y productos ganadores.",
+        "Consejos para creadores de contenido o sobre MBA/negocios."
       ]
     },
     "cripto_inversiones": {
       "hooks": [
-        "Cita o Escena de Película Famosa Adaptada a Contexto Cripto (ej. 'Puedes Lograrlo - Nemo #shorts #viral #bitcoin')",
-        "Narrativa de Advertencia o Consecuencia (Scam/Engaño) en el Mundo Cripto (ej. 'Scammer Watches $455K Disappear')",
-        "Descubrimiento o Existencia de un Objeto Raro/Mítico Relacionado con Cripto (ej. 'The Mini Brands Bitcoin Bag Is Real!')"
+        "Mensaje Motivacional/Inspirador con Referencia Cultural (cine).",
+        "Relato Dramático/Impactante de un Suceso Real (ej. estafas, grandes sumas de dinero).",
+        "Uso de frases icónicas de películas aplicadas al contexto de Bitcoin."
       ],
       "topics": [
-        "Bitcoin y Criptomonedas (a menudo en contexto inspirador/dramático)",
-        "Estafas y Seguridad en el Espacio Cripto",
-        "Narrativas de Éxito o Fracaso en el Mundo Financiero/Cripto"
+        "Bitcoin y criptomonedas como símbolo de poder/riqueza/logro.",
+        "Lecciones de vida o situaciones dramáticas relacionadas con dinero/estafas.",
+        "Referencias culturales (cine) adaptadas al mundo cripto."
       ]
     },
     "productividad_ia": {
       "hooks": [
-        "Declaración de Beneficio Directo y Superlativo de una Herramienta IA (ej. 'Esta es la IA definitiva para crear música GRATIS')",
-        "Demostración Rápida de Capacidad 'Mágica' de la IA para una Tarea (basado en global/IA)",
-        "Pregunta que Promete una Solución Eficiente con IA (basado en global/IA)"
+        "Afirmación Definitiva/Última Herramienta/Solución + Beneficio Clave (GRATIS).",
+        "Declaración de Habilidad o Beneficio Sorprendente de una Herramienta/Concepto (aplicado a IA).",
+        "Pregunta de 'Cómo hacer...' (Tutorial/Consejo Rápido con IA)."
       ],
       "topics": [
-        "Herramientas de IA para Tareas Creativas (música, arte)",
-        "Optimización de Tareas con Inteligencia Artificial",
-        "Acceso a Recursos de IA Gratuitos o de Fácil Uso"
+        "Herramientas de IA para tareas específicas (creación de música).",
+        "Optimización de tareas con IA.",
+        "Descubrimiento de nuevas IA gratuitas o muy eficientes."
       ]
     }
   },
   "top_videos_semana": [
     {
       "titulo": "AI ASMR vs Traditional ASMR Which is Better for Reducing Stress and Anxiety?",
-      "views": 176593581,
+      "views": 176594404,
       "id": "3bYx9XKbmQk"
     },
     {
       "titulo": "Real Life Vs AI. Part 14",
-      "views": 77282646,
+      "views": 77292664,
       "id": "QndanaE1eqg"
     },
     {
       "titulo": "Puedes Lograrlo - Nemo #shorts #viral #bitcoin #viralvideo #movie",
-      "views": 61293420,
+      "views": 61293757,
       "id": "QYxtNplarhA"
     },
     {
       "titulo": "A.I. is getting way too Realistic 💀😂 ( Watch till the end ) | Kuldeep Singhaniaa #shorts",
-      "views": 60444474,
+      "views": 60460897,
       "id": "6ms51abwU5A"
     },
     {
       "titulo": "Mamá quería ahorrar 🙈🤭 #shorts #humor #tiktokvideo #latina #comedia #peru #funny #fyp",
-      "views": 39190659,
+      "views": 39194224,
       "id": "dp2WHA1oZnQ"
     },
     {
       "titulo": "¿Qué Camino Tomarías Tú? 🛣️ #Ahorro #Finanzas #Inversiones #InterésCompuesto #Invertir #Shorts",
-      "views": 38153221,
+      "views": 38153992,
       "id": "t4JnOP6atKs"
     },
     {
       "titulo": "Ahorrar es progreso 🤣💕 #shorts #humor #tiktokvideo #latina #comedia #funny #fyp",
-      "views": 31183001,
+      "views": 31185674,
       "id": "PcxIHhWHuKY"
     },
     {
       "titulo": "Scammer Watches $455K Disappear After Wasting 48 Hours #shorts #krakenpartner",
-      "views": 23610747,
+      "views": 23611140,
       "id": "D53HF_okHi8"
     },
     {
       "titulo": "Handmade bookmarks business idea💡 #shorts #trending #businessidea",
-      "views": 15501411,
+      "views": 15501773,
       "id": "gDn_SQU6YZE"
     },
     {
       "titulo": "sabía que no trabajabas aquí - hitch #shorts #viral #shortvideo #bitcoin",
-      "views": 13486257,
+      "views": 13486267,
       "id": "8jCJ0vgJUsk"
     },
     {
       "titulo": "Business ideas of Kalyug 🗿😂 | Kuldeep Singhaniaa #shorts",
-      "views": 9526412,
+      "views": 9566428,
       "id": "7T4i43Oxzy8"
     },
     {
       "titulo": "What are the brands owned by Titan in the watch category? #shorts #viral #titan #rahulmalodia",
-      "views": 6806828,
+      "views": 6806838,
       "id": "swmCnmyOQ5o"
     },
     {
       "titulo": "Esta es la IA definitiva para crear música GRATIS #shorts",
-      "views": 594884,
+      "views": 594944,
       "id": "14URUL4nBkA"
     }
   ],
