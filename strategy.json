@@ -1,37 +1,39 @@
 {
-  "updated": "2026-11-28",
-  "iteracion": 820,
+  "updated": "2026-11-29",
+  "iteracion": 821,
   "_estrategia": "Canal 100% deportes. Mundial 2026 hasta Jul 19, luego deportes permanente.",
   "niche_weights": {
-    "deportes": 0.5,
-    "ia_noticias": 0.4,
+    "deportes": 0.4,
+    "ia_noticias": 0.3,
+    "entretenimiento": 0.15,
+    "productividad": 0.05,
+    "negocios": 0.05,
     "finanzas": 0.01,
-    "entretenimiento": 0.03,
     "negocios_digitales": 0.01,
-    "productividad_ia": 0.01,
     "cripto_inversiones": 0.01,
-    "politica_latam": 0.03
+    "productividad_ia": 0.01,
+    "politica_latam": 0.01
   },
   "best_hooks": [
-    "Pregunta controversial sobre un evento relevante (ej. \"ARGENTINA ENTREGÓ la Final del Mundial? 🤯\")",
-    "Noticia de impacto con un sujeto clave y emoji de sorpresa (ej. \"TARJETA ROJA MUNDIAL: ¡Gamezking ELIMINADO! 😱\")",
-    "Urgencia/Anticipación de un evento importante (ej. \"¡Se acabó la espera! ¡El\")",
-    "Historias de talentos emergentes/logros inusuales (ej. \"Con solo 17 años, Lamine\")",
-    "Anuncio de venta/cambio drástico en una institución (ej. \"LEICESTER SE VENDE HOY: ¿Adiós a la Premier League? 😱\")",
-    "Noticia de escasez/alta demanda en cultura popular (ej. \"ENTRADAS SHAKIRA MADRID ¡Se Agotan! 😱🔥\")"
+    "Pregunta controversial sobre evento deportivo con emoji de shock: '¿[Evento] [Verbo] la [Algo Importante]? 🤯'",
+    "Noticia de alto impacto (no-deportiva) con datos y consecuencia: '[Evento Devastador]: [Cifra/Impacto] y [Consecuencia]'",
+    "Evento deportivo global/regional con verbo de alto impacto y emoji: 'La noticia deportiva que sacude [Región] hoy ⚽'",
+    "Drama o giro inesperado en evento específico con emoji de sorpresa: '[Evento] [Acción Inesperada] ¡[Palabra de Impacto]! 😱'",
+    "Urgencia y espectáculo con emojis de drama/fuego: '[Producto/Entradas] [Ciudad] ¡Se Agotan! 😱🔥'",
+    "Gancho de curiosidad directo presentando un talento o hecho relevante: 'Con solo [Edad] años, [Nombre]...'"
   ],
   "avoid_hooks": [
-    "Presentar resultados de eventos futuros como hechos pasados (ej. \"BRASIL 0-0 NORUEGA EN MUNDIAL 2026!\")",
-    "Hooks que anticipan eventos deportivos específicos con resultados falsos",
-    "Hooks demasiado específicos sobre eventos o personas desconocidas sin contexto intrigante (ej. \"Sidny Lopes Cabral acaba de\")"
+    "Afirmaciones de resultados deportivos ficticios o especulaciones sin base (ej. 'BRASIL 0-0 NORUEGA').",
+    "Hooks que inician con un sujeto sin contexto intrigante o sin revelar el impacto (ej. 'Sidny Lopes Cabral acaba de').",
+    "Títulos que prometen un 'shock' con eventos claramente inexistentes o inventados."
   ],
-  "best_hora": 1,
-  "duracion_optima": 58,
+  "best_hora": 16,
+  "duracion_optima": "insuficientes datos para determinar duración óptima",
   "recomendaciones": [
-    "Priorizar noticias de impacto y controversia, especialmente en el ámbito deportivo (ej. fútbol de selecciones nacionales o ligas importantes), utilizando preguntas intrigantes y emojis de alto impacto como `🤯` o `😱` en los títulos.",
-    "Evitar categóricamente la publicación de contenido que presente resultados de eventos futuros como hechos consumados (ej. resultados de partidos que aún no han ocurrido), ya que esta estrategia ha demostrado un 100% de fracaso.",
-    "Experimentar con la publicación de contenido de `ia_noticias` en torno a la `hora 1` (1 AM) y la `hora 17` (5 PM) UTC/local, que son los períodos con mayor concentración de videos top y vistas en esta iteración. Implementar seguimiento de duración de Shorts para identificar el `duracion_optima` con datos reales."
+    "Foco en el Contenido Noticioso de Alto Impacto y Controversia (Deportivo y General): Los videos del nicho `ia_noticias` que abordan controversias deportivas (ej. 'ARGENTINA ENTREGÓ la Final del Mundial? 🤯') o noticias de alto impacto (ej. 'Terremoto devastador en Colombia') son los más vistos. Mantener este enfoque en eventos reales y que generen debate es crucial.",
+    "Implementación Obligatoria de Emojis de Shock e Intriga en Títulos: La presencia de emojis como `🤯`, `😱`, `🔥` en el 80% de los videos del Top 10 es un patrón claro de éxito. Se debe asegurar su uso consistente para maximizar la tasa de clic.",
+    "Estricta Prohibición de Contenido Deportivo Ficticio o de Resultados Inventados: A pesar del potencial del nicho `mundial_2026`, los videos con 0 vistas sobre resultados de partidos falsos (ej. 'BRASIL 0-0 NORUEGA') demuestran que este tipo de contenido es perjudicial y debe ser eliminado de la estrategia. La veracidad y la base en eventos reales son fundamentales."
   ],
   "nivel_confianza": 0.9,
-  "insight_semana": "El nicho `ia_noticias` es un arma de doble filo: mientras que el 100% de los videos más vistos provienen de esta categoría, su promedio bajo indica que solo temas muy específicos y sensacionalistas (predominantemente deportes y noticias de alto impacto) logran viralidad, mientras que la mayoría falla."
+  "insight_semana": "El contraste entre el éxito de las noticias deportivas controversiales y reales (ej. 'ARGENTINA ENTREGÓ la Final') y el fracaso absoluto de los resultados deportivos ficticios (ej. 'BRASIL 0-0 NORUEGA') subraya la importancia crítica de la veracidad y la base en eventos actuales para captar la atención de la audiencia en Shorts."
 }
