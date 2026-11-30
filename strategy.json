@@ -1,39 +1,40 @@
 {
-  "updated": "2026-11-29",
-  "iteracion": 827,
+  "updated": "2026-11-30",
+  "iteracion": 828,
   "_estrategia": "Canal 100% deportes. Mundial 2026 hasta Jul 19, luego deportes permanente.",
   "niche_weights": {
-    "deportes": 0.6,
+    "mundial_2026": 0.4,
     "ia_noticias": 0.3,
-    "finanzas": 0.015,
-    "entretenimiento": 0.015,
-    "negocios_digitales": 0.015,
-    "productividad_ia": 0.015,
-    "cripto_inversiones": 0.02,
-    "politica_latam": 0.02
+    "productividad": 0.15,
+    "negocios": 0.05,
+    "finanzas": 0.01,
+    "negocios_digitales": 0.01,
+    "cripto_inversiones": 0.01,
+    "productividad_ia": 0.01,
+    "deportes": 0.01,
+    "entretenimiento": 0.01,
+    "politica_latam": 0.04
   },
   "best_hooks": [
-    "Fórmula de Urgencia/Anticipación: Ej. \"¡Se acabó la espera! ¡El\" (867 views)",
-    "Fórmula de Dato Específico Intrigante: Ej. \"Con solo 17 años, Lamine\" (740 views)",
-    "Fórmula de Saludo Directo y Formal: Ej. \"Muy buenas tardes. Bienvenidos a\" (375 views)",
-    "Fórmula de Pregunta Controversial/Impactante: (Inferida de títulos) Ej. \"¿Es posible que [evento impactante]?\"",
-    "Fórmula de Noticia Impactante con Cifra/Lugar: (Inferida de títulos) Ej. \"[Evento] en [lugar]: [cifra] [consecuencia]...\"",
-    "Fórmula de Alerta de Primicia/Exclusiva: (Inferida de títulos) Ej. \"¡Última hora! Lo que [noticia/evento]...\""
+    "¡Se acabó la espera! ¡El",
+    "Con solo 17 años, Lamine",
+    "Muy buenas tardes. Bienvenidos a",
+    "Gancho de Urgencia/Novedad: Incluir términos como 'HOY' y usar un verbo de impacto (e.g., 'sacude', 'sacude LATAM hoy ⚽')",
+    "Gancho de Pregunta Controversial: Formular una pregunta directa que genere duda o especulación, acompañada de emojis como '🤯' (e.g., 'ARGENTINA ENTREGÓ la Final del Mundial? 🤯')",
+    "Gancho de Impacto/Shock: Anunciar un evento drástico o inesperado con emojis como '😱' o '⚡' (e.g., 'TARJETA ROJA MUNDIAL: ¡Gamezking ELIMINADO! 😱')"
   ],
   "avoid_hooks": [
-    "Afirmaciones fácticas y sin emoción: Ej. \"Brasil y Noruega empatan 0-0\" (0 views)",
-    "Declaraciones incompletas o genéricas: Ej. \"Sidny Lopes Cabral acaba de\" (0 views)",
-    "Resultados deportivos sin contexto o intriga: Ej. \"Brasil y Noruega empatan\" (0 views)"
+    "Declaraciones fácticas y blandas sin emoción ni intriga (e.g., 'Brasil y Noruega empatan 0-0')",
+    "Frases excesivamente genéricas o incompletas que no contextualizan la importancia del evento (e.g., 'Brasil y Noruega empatan')",
+    "Inicios de frase que no revelan el impacto o la relevancia de la noticia en los primeros segundos (e.g., 'Sidny Lopes Cabral acaba de')"
   ],
   "best_hora": 16,
-  "duracion_optima": null,
+  "duracion_optima": "insuficientes datos para duracion_optima",
   "recomendaciones": [
-    "Priorizar el nicho `deportes` (específicamente `mundial_2026`), ya que muestra el rendimiento más consistente y una tendencia de crecimiento muy fuerte (avg_views: 258, trend: 867.0).",
-    "Continuar explorando el nicho `ia_noticias` para su potencial de viralidad extrema, enfocándose en temas de alta controversia o noticias de última hora que generen impacto (todos los top 10 videos son de este nicho, con picos de 1325 vistas).",
-    "Implementar títulos que generen intriga y sorpresa utilizando preguntas directas y emojis de impacto (🤯, 😱) para captar la atención inmediatamente, como en 'ARGENTINA ENTREGÓ la Final del Mundial? 🤯 (PARTE 1)'.",
-    "Experimentar con la división de temas controversiales en partes (ej. 'PARTE 1', '1/2') para mantener el interés y potencialmente fomentar el seguimiento.",
-    "Publicar videos estratégicamente en los horarios de 1 AM, 16 PM, 17 PM y 21 PM, ya que todos estos han demostrado la capacidad de generar videos en el Top 10, con picos individuales muy altos."
+    "Priorizar la creación de contenido en el nicho 'mundial_2026' (deportes) debido a su sólida performance promedio (258 vistas) y fuerte tendencia de crecimiento (867.0), combinándolo con la estrategia de noticias deportivas de 'ia_noticias'.",
+    "En el nicho 'ia_noticias', enfocar los esfuerzos en identificar y viralizar temas de alta controversia, noticias de última hora o eventos chocantes (como terremotos o decisiones polémicas de fútbol), capitalizando su extrema volatilidad y potencial de views elevados, a pesar de su bajo promedio general.",
+    "Implementar una estrategia de publicación que optimice los horarios de máxima visualización detectados: 16 PM, 21 PM y 1 AM, que han demostrado los picos de vistas más altos para el contenido viral."
   ],
   "nivel_confianza": 0.9,
-  "insight_semana": "El nicho `ia_noticias` presenta una dualidad extrema: posee el 100% de los videos virales del Top 10, alcanzando picos de 1325 vistas, pero mantiene un `avg_views` muy bajo de 6, lo que indica que es altamente volátil y dependiente de la temática exacta para lograr viralidad, a diferencia del nicho `mundial_2026` (`deportes`) que muestra un rendimiento consistentemente alto y una fuerte tendencia positiva."
+  "insight_semana": "La extrema volatilidad del nicho 'ia_noticias' es su característica definitoria: a pesar de un promedio de 6 vistas y una tendencia negativa, el 100% de los videos en el Top 10 provienen de este nicho, destacando que el éxito radica en la identificación precisa de temas virales específicos, no en la consistencia general del contenido."
 }
