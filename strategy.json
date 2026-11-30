@@ -1,38 +1,39 @@
 {
   "updated": "2026-11-30",
-  "iteracion": 831,
+  "iteracion": 832,
   "_estrategia": "Canal 100% deportes. Mundial 2026 hasta Jul 19, luego deportes permanente.",
   "niche_weights": {
+    "ia_noticias": 0.55,
     "deportes": 0.4,
-    "ia_noticias": 0.45,
-    "finanzas": 0.02,
-    "entretenimiento": 0.02,
-    "negocios_digitales": 0.02,
-    "productividad_ia": 0.02,
-    "cripto_inversiones": 0.02,
-    "politica_latam": 0.05
+    "productividad": 0.03,
+    "negocios": 0.02,
+    "finanzas": 0.0,
+    "entretenimiento": 0.0,
+    "negocios_digitales": 0.0,
+    "productividad_ia": 0.0,
+    "cripto_inversiones": 0.0,
+    "politica_latam": 0.0
   },
   "best_hooks": [
-    "Pregunta impactante con controversia y emoji de asombro (🤯): Ej. 'ARGENTINA ENTREGÓ la Final del Mundial? 🤯'",
-    "Noticia de alto impacto o shock con emojis de sorpresa o miedo (😱): Ej. 'TARJETA ROJA MUNDIAL: ¡Gamezking ELIMINADO! 😱'",
-    "Declaración de urgencia o escasez con emojis de impacto (😱, 🔥): Ej. 'ENTRADAS SHAKIRA MADRID ¡Se Agotan! 😱🔥'",
-    "Noticia de evento catastrófico o devastador (enfocándose en el impacto): Ej. 'Terremoto devastador en Colombia: 132 muertos y emergencia n'",
-    "Título con intriga y indicación de continuación (PARTE 1/2): Ej. 'ARGENTINA Mundial 2026: ¿FINAL ENTREGADA? 🤯 (1/2)'",
-    "Noticia deportiva de gran actualidad y relevancia (con emoji de deporte ⚽): Ej. 'La noticia deportiva que sacude LATAM hoy ⚽'"
+    "¿[Evento controversial/resultado inesperado]? 🤯",
+    "[Noticia impactante/evento crítico] ¡[Impacto]! 😱/🔥",
+    "[Sujeto] [Acción inmediata] HOY: ¿[Consecuencia]? 😱",
+    "[Deporte/Equipo] [Evento] ¡[Emoción/Shock]! 🤯",
+    "[Título impactante] (PARTE 1)",
+    "¡Se acabó la espera! ¡El [Evento/Resultado esperado]..."
   ],
   "avoid_hooks": [
-    "Descripciones planas y factuales que revelan el resultado sin emoción: Ej. 'Brasil y Noruega empatan 0-0'",
-    "Frases descriptivas cortas y sin intriga: Ej. 'Brasil y Noruega empatan'",
-    "Declaraciones introductorias sin carga emocional ni suspense: Ej. 'Sidny Lopes Cabral acaba de'"
+    "Reportar directamente un empate o no-evento ('Brasil y Noruega empatan 0-0')",
+    "Iniciar con un nombre y una acción genérica o sin impacto ('Sidny Lopes Cabral acaba de')",
+    "Declaraciones fácticas y no emocionales sobre eventos rutinarios o sin relevancia intrínseca"
   ],
   "best_hora": 1,
-  "duracion_optima": "insuficientes datos para determinar duración óptima.",
+  "duracion_optima": "No disponible en los datos",
   "recomendaciones": [
-    "Priorizar la creación de contenido en el nicho 'ia_noticias', dado que el 100% de los videos con más vistas provienen de esta categoría, apuntando a picos de viralidad a pesar de su bajo promedio general.",
-    "Desarrollar títulos y hooks que incorporen preguntas impactantes, exclamaciones de shock y emojis (🤯, 😱, 🔥), ya que son patrones consistentes en los videos del Top 10.",
-    "Concentrar las publicaciones alrededor de la 1 AM, puesto que este horario produjo el video con más vistas (1325 views) y la mayor cantidad de videos en el Top 10 (3 videos).",
-    "Experimentar con la división de contenido en partes, indicándolo en el título como '(PARTE 1)', una estrategia presente en dos videos del Top 10 (1325 y 973 vistas) para generar intriga y fomentar la retención."
+    "Priorizar la creación de contenido dentro del nicho 'ia_noticias', enfocándose en subtemas de alta viralidad como noticias deportivas controversiales y desastres naturales, que representan el 80% de los videos del Top 10.",
+    "Implementar consistentemente la estrategia de usar '(PARTE 1)' o '(1/2)' en los títulos de noticias con potencial de serie, ya que generó intriga y altas vistas (1325 y 973) en el Top 10, fomentando la retención.",
+    "Maximizar el uso de palabras clave de alta emoción ('SHOCK', 'ELIMINADO', 'AGOTAN') y emojis impactantes (🤯, 😱, 🔥) en los títulos, ya que esta combinación es una constante en los videos de mayor rendimiento para captar la atención de inmediato."
   ],
   "nivel_confianza": 0.9,
-  "insight_semana": "La viralidad extrema en YouTube Shorts se encuentra en las noticias de alto impacto dentro del nicho 'ia_noticias', que logran captar la atención masiva mediante títulos emocionales, controversiales y el uso estratégico de emojis, superando significativamente el rendimiento promedio de otros nichos y temas."
+  "insight_semana": "El nicho 'ia_noticias' demuestra ser un extremo 'hit-or-miss': aunque su rendimiento promedio (6 views) y tendencia (-0.75) son bajos, es el único nicho capaz de generar picos de viralidad extrema, acaparando el 100% de los videos en el Top 10 con vistas que van desde 973 hasta 1325."
 }
