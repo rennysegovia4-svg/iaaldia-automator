@@ -1,37 +1,42 @@
 {
   "updated": "2026-12-01",
-  "iteracion": 836,
+  "iteracion": 837,
   "_estrategia": "Canal 100% deportes. Mundial 2026 hasta Jul 19, luego deportes permanente.",
   "niche_weights": {
-    "deportes": 0.45,
-    "ia_noticias": 0.2,
-    "productividad_ia": 0.15,
-    "negocios_digitales": 0.1,
-    "entretenimiento": 0.05,
+    "deportes": 0.4,
+    "ia_noticias": 0.3,
+    "productividad": 0.15,
+    "negocios": 0.05,
     "finanzas": 0.02,
-    "cripto_inversiones": 0.02,
+    "entretenimiento": 0.02,
+    "negocios_digitales": 0.02,
+    "productividad_ia": 0.02,
+    "cripto_inversiones": 0.01,
     "politica_latam": 0.01
   },
   "best_hooks": [
-    "¿[Evento/Situación específica] + [Pregunta de controversia/impacto]? 🤯",
-    "[Noticia impactante/Evento clave] + ¡[Verbo de acción/Resultado]! 😱",
-    "[Evento noticioso urgente/Trágico]: [Dato numérico/Consecuencia principal]...",
-    "La noticia [adjetivo] que sacude [Región/Hoy] ⚽/🔥",
-    "¡Se acabó la espera! ¡El [evento altamente anticipado] ha llegado!",
-    "Con solo [edad/característica sorprendente], [nombre/evento] [acción/impacto relevante]..."
+    "¡Se acabó la espera! ¡El [Evento Importante] está aquí!",
+    "Con solo [Edad] años, [Nombre]...",
+    "Muy buenas tardes. Bienvenidos a [Noticia Impactante]",
+    "[Evento Impactante o Controversial] HOY: ¿[Pregunta Dramática/Conspirativa]?",
+    "[Noticia Urgente/Tragedia] en [Lugar]: ¡[Número] [Víctimas/Impacto]!",
+    "[Sujeto] [Verbo de Acción/Cambio] ¡[Palabra de Impacto en Mayúsculas]! 😱"
   ],
   "avoid_hooks": [
-    "Hooks que revelan el desenlace completo de un evento poco emocionante (ej. 'Brasil y Noruega empatan 0-0').",
-    "Hooks incompletos o demasiado genéricos que no generan intriga suficiente (ej. 'Sidny Lopes Cabral acaba de').",
-    "Hooks de autoayuda o productividad genéricos que no se alinean con el contenido de noticias o deportes que funciona mejor (ej. 'NO TOMAR RIESGO es tu MAYOR AMENAZA')."
+    "Descripciones de resultado directas y sin intriga (ej. 'X vs Y 0-0')",
+    "Ganchos incompletos o ambiguos que no generan curiosidad (ej. 'Sidny Lopes Cabral acaba de')",
+    "Afirmaciones puramente factuales que revelan el desenlace sin suspense"
   ],
   "best_hora": 1,
-  "duracion_optima": "Datos no proporcionados",
+  "duracion_optima": 0,
   "recomendaciones": [
-    "Concentrar la creación de contenido en el nicho de 'deportes' (específicamente fútbol y eventos de alto perfil como mundiales) debido a la abrumadora performance del sub-nicho 'mundial_2026' (258 avg_views, 50.446 score) y la presencia de 7 videos deportivos en el Top 10 general.",
-    "Maximizar el uso de títulos que incorporen preguntas controvertidas y emojis de alto impacto ('🤯', '😱', '🔥'), ya que el 70% de los videos del Top 10 los utilizan y los títulos con formato de pregunta mostraron ser efectivos en 5 de 10 casos.",
-    "Priorizar la publicación en la franja horaria de la hora 1 (madrugada), ya que es el horario con mayor concentración de videos en el Top 10 (3 videos) y la suma más alta de vistas acumuladas (3363 vistas)."
+    "Priorizar el nicho 'deportes' (derivado de 'mundial_2026') debido a su alto promedio de vistas (258), score (58.881) y una alta 'trend' de 867.0, lo que sugiere un potencial de crecimiento consistente.",
+    "Mantener la estrategia de alto impacto en títulos y ganchos para el nicho 'ia_noticias', replicando patrones exitosos como el uso de mayúsculas sostenidas, números específicos y emojis de sorpresa (🤯, 😱, 🔥), dado su demostrado potencial viral a pesar de la alta volatilidad.",
+    "Concentrar la publicación de contenido clave en la 'hora 1' (madrugada), ya que esta franja horaria alberga el video con más vistas (1325) y la mayor cantidad de videos en el Top 10 (3 videos), indicando un pico de audiencia altamente receptiva.",
+    "Desarrollar ganchos iniciales que generen anticipación o intriga, evitando revelar el desenlace de la noticia en las primeras palabras, inspirándose en los patrones de éxito como '¡Se acabó la espera! ¡El...' o preguntas dramáticas.",
+    "Explorar y optimizar el nicho de 'productividad', el cual muestra un rendimiento consistente con un promedio de 56 vistas y un score de 12.844, indicando una audiencia receptiva para este tipo de contenido.",
+    "Dado que no se proporcionaron datos sobre la duración de los videos, es crucial comenzar a registrar y analizar esta métrica en futuras iteraciones para identificar la 'duracion_optima'."
   ],
   "nivel_confianza": 0.9,
-  "insight_semana": "Aunque todos los videos del Top 10 están categorizados como 'ia_noticias', el éxito no radica en la etiqueta 'ia_noticias' per se, sino en la aplicación de este formato a temas específicos de alta controversia y actualidad en deportes (ej. Mundial de fútbol) y noticias de última hora (ej. terremotos), lo que contradice el bajo promedio de vistas del nicho 'ia_noticias' cuando se considera genéricamente."
+  "insight_semana": "El nicho 'ia_noticias' demuestra una extrema volatilidad: si bien monopoliza el Top 10 de videos con picos de vistas superiores a 1000, su promedio general de 4 vistas en el ranking de nichos sugiere que solo un pequeño porcentaje de su contenido logra un éxito masivo, mientras que la gran mayoría falla. Esto implica una estrategia de alto riesgo/alta recompensa donde la clave es la replicación de los patrones de gancho y título de los éxitos."
 }
