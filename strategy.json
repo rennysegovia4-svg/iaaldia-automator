@@ -1,37 +1,40 @@
 {
   "updated": "2026-12-01",
-  "iteracion": 833,
+  "iteracion": 834,
   "_estrategia": "Canal 100% deportes. Mundial 2026 hasta Jul 19, luego deportes permanente.",
   "niche_weights": {
     "deportes": 0.4,
     "ia_noticias": 0.3,
-    "finanzas": 0.05,
-    "entretenimiento": 0.05,
+    "finanzas": 0.025,
+    "entretenimiento": 0.025,
     "negocios_digitales": 0.05,
-    "productividad_ia": 0.05,
-    "cripto_inversiones": 0.05,
-    "politica_latam": 0.05
+    "productividad_ia": 0.15,
+    "cripto_inversiones": 0.025,
+    "politica_latam": 0.025
   },
   "best_hooks": [
-    "¿[Evento controvertido/situación inesperada]? 🤯",
-    "[Noticia impactante/evento crítico]: ¡[Reacción/Consecuencia]! 😱",
-    "[Tipo de desastre] en [Lugar]: [Cifra/Impacto grave]",
-    "[Noticia/evento actual] HOY: [Consecuencia inmediata] [Emoji de impacto]",
-    "[Anuncio/Evento muy esperado] (PARTE 1/2)",
-    "¡Se acabó la espera! ¡El [Evento anticipado/Gran Noticia]!"
+    "¿[Afirmación Controversial]? 🤯",
+    "[Evento/Noticia Impactante] ¡[Palabra de Choque]! 😱",
+    "[Evento Devastador] en [Lugar]: [Número] muertos...",
+    "La noticia [tópico] que sacude LATAM hoy ⚽",
+    "[Título Controversial] (PARTE X) 🤯",
+    "[Artículo/Evento] [Lugar] ¡Se Agotan! 😱🔥"
   ],
   "avoid_hooks": [
-    "Declaraciones de resultados neutrales o no emocionantes (ej. 'Brasil y Noruega empatan')",
-    "Inicios de frase genéricos que no revelan el impacto o la intriga (ej. 'Sidny Lopes Cabral acaba de...')",
-    "Títulos que se centran en un dato específico sin generar controversia o emoción (ej. 'Brasil y Noruega empatan 0-0')"
+    "Hooks que solo enuncian un hecho o un marcador sin intriga (ej. 'Brasil y Noruega empatan 0-0')",
+    "Hooks demasiado genéricos que no generan curiosidad inmediata (ej. 'Sidny Lopes Cabral acaba de')",
+    "Hooks que resumen el contenido principal sin un detonante emocional o una pregunta"
   ],
-  "best_hora": 1,
-  "duracion_optima": "insuficientes datos para duracion_optima",
+  "best_hora": 16,
+  "duracion_optima": null,
   "recomendaciones": [
-    "Priorizar contenido de 'ia_noticias' enfocado en controversias deportivas (ej. 'ARGENTINA ENTREGÓ la Final del Mundial? 🤯') y desastres naturales con alto impacto (ej. 'Terremoto devastador en Colombia'), dado que el 100% del Top 10 proviene de este nicho con picos de hasta 1325 vistas.",
-    "Implementar consistentemente el formato de 'pregunta controversial + emoji de shock' en los títulos (ej. '¿FINAL ENTREGADA? 🤯') y la estrategia de 'contenido en serie (PARTE 1)' para generar intriga y potencializar la retención, como se observa en videos del Top 10.",
-    "Optimizar los horarios de publicación, priorizando la hora 1 (madrugada) y la hora 17 (tarde), ya que son los horarios donde se concentra la mayoría de los videos con mayor rendimiento en el Top 10."
+    "Priorizar la creación de contenido dentro de los nichos de 'deportes' (enfocado en 'mundial_2026') e 'ia_noticias', dada su capacidad demostrada para generar vistas masivas cuando el tema es controversial, urgente o un desastre natural.",
+    "Asegurar que los títulos utilicen al menos un emoji de alto impacto (🤯, 😱, 🔥, ⚽) y, preferiblemente, formulen una pregunta o usen palabras en mayúsculas sostenidas para generar intriga y urgencia, como se observa en el 70% de los videos top.",
+    "Experimentar con el formato de series '(PARTE 1)' o '(1/2)' en títulos controversiales para captar y retener la audiencia, una estrategia efectiva vista en múltiples videos del Top 10.",
+    "Concentrar las publicaciones en las horas 1 (madrugada) y 16 (tarde), ya que son los momentos que han producido los videos más vistos y con el mayor promedio de vistas individuales (hora 16).",
+    "Evitar ganchos de inicio de video que simplemente describen un hecho sin generar curiosidad o emoción, ya que este patrón ha llevado a 0 vistas en videos analizados.",
+    "Implementar la recopilación de datos de duración de los videos para futuras iteraciones, ya que actualmente no se dispone de esta métrica crucial para determinar la duración óptima."
   ],
   "nivel_confianza": 0.9,
-  "insight_semana": "Aunque el nicho 'ia_noticias' presenta un `avg_views` bajo de 6, es el único nicho que ha logrado una viralidad extrema, ocupando el 100% del Top 10 con videos que superan las 970 vistas, lo que indica que es un nicho de alto riesgo/recompensa con picos masivos para temas de alto impacto."
+  "insight_semana": "El nicho 'ia_noticias' presenta una polarización extrema: si bien es el origen de TODOS los videos del Top 10 con un alto rendimiento (973-1325 vistas), su promedio general de vistas en el ranking es de solo 6 con una tendencia negativa. Esto indica que la viralidad no reside en el nicho 'ia_noticias' en sí, sino en la elección de sub-temas *altamente específicos, controvertidos o de alta urgencia* dentro de él (ej. noticias de fútbol, desastres naturales) y el uso de títulos y ganchos que maximicen la intriga y el impacto emocional."
 }
