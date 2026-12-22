@@ -152,6 +152,7 @@ def _queries_from_text(text: str) -> list:
 # Nichos: se cargan dinámicamente según el día
 from niches import get_niche, NICHES
 from learning_loop import load_strategy, register_video
+from dedup import recent_titles, find_repeat, filter_headlines
 
 # Estrategia aprendida — pesos dinámicos por nicho
 _STRATEGY  = load_strategy()
@@ -595,6 +596,10 @@ def generate_script(headlines, research):
     h_block = "\n".join(f"- {h}" for h in headlines) if headlines else "tendencias IA 2026"
     r_block = f"\nHECHOS VERIFICADOS:\n{research}\n" if research else ""
     viral_ctx = _build_viral_context(_NICHE_KEY)
+    _recent = recent_titles()
+    if _recent:
+        viral_ctx += ("\nTEMAS YA PUBLICADOS ESTA SEMANA — PROHIBIDO repetirlos o reformularlos:\n"
+                      + "\n".join(f"• {t}" for t in _recent[-25:]) + "\n")
 
     # ── MODO VIRAL: si fue disparado por trend_monitor ─────────────────────────
     _vt = os.environ.get("VIRAL_TOPIC", "").strip()
@@ -2257,7 +2262,15 @@ def main():
         thumb_path  = os.path.join(tmp, "thumbnail.png")
 
         print("[1/7] RSS + research...")
-        headlines = get_headlines()
+        _recent = recent_titles()
+        _vt_env = os.environ.get("VIRAL_TOPIC", "").strip()
+        if _vt_env and find_repeat(_vt_env, _recent):
+            print(f"      ⛔ Tema viral repetido ('{_vt_env}' ≈ '{find_repeat(_vt_env, _recent)}') — se omite.")
+            return
+        headlines = filter_headlines(get_headlines(), _recent)
+        if not headlines and not _vt_env and not os.environ.get("VIRAL_GUION", "").strip():
+            print("      ⛔ Todos los titulares del día ya fueron cubiertos — no se publica.")
+            return
         topic     = headlines[0] if headlines else "inteligencia artificial 2026"
         research  = research_topic(topic)
         print(f"      {len(headlines)} titulares | research: {bool(research)}")
@@ -2278,6 +2291,19 @@ def main():
             used_pro = False
         else:
             script, used_pro = generate_script(headlines, research)
+            for _intento in range(2):
+                _dup = find_repeat(script["titulo"], _recent)
+                if not _dup:
+                    break
+                print(f"      ↻ Título repetido ('{script['titulo']}' ≈ '{_dup}') — regenerando...")
+                headlines = headlines[1:] or headlines
+                if not _vt_env:
+                    research = research_topic(headlines[0])
+                script, used_pro = generate_script(headlines, research)
+            _dup = find_repeat(script["titulo"], _recent)
+            if _dup:
+                print(f"      ⛔ Sigue repitiendo tema ('{_dup}') — no se publica.")
+                return
         print(f"      Título: {script['titulo']}")
 
         # Refinar queries Pexels con el título real del guion (más descriptivo que VIRAL_TOPIC)

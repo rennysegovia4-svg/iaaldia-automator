@@ -473,7 +473,9 @@ def run():
                     memory["videos"][idx].update(extras)
             else:
                 # Video nuevo (subido manualmente o no registrado)
-                nicho = "ia_noticias"  # default
+                # El publish workflow no persiste memory.json, así que casi todos los
+                # videos llegan por aquí: usar el nicho que get_niche() asignó ese día.
+                nicho = "mundial_2026" if "2026-06-11" <= lv.get("published", "")[:10] <= "2026-07-19" else "deportes"
                 for n_key in ["finanzas","negocios","cripto","productividad"]:
                     if n_key in lv["titulo"].lower():
                         nicho = n_key; break
@@ -530,6 +532,14 @@ def run():
         if new_learnings:
             memory["learnings"] = (memory.get("learnings", []) + new_learnings)[-30:]
             print(f"  + {len(new_learnings)} aprendizajes nuevos guardados")
+
+    # Nichos de eventos terminados no deben recibir peso (el historial viejo los infla)
+    _w = strategy.get("niche_weights", {})
+    for _dead in ("mundial_2026",):
+        _w.pop(_dead, None)
+    _w["deportes"] = max(_w.get("deportes", 0), 0.6)
+    _tot = sum(_w.values()) or 1
+    strategy["niche_weights"] = {k: round(v / _tot, 3) for k, v in _w.items()}
 
     strategy["iteracion"] = memory.get("iteracion", 0) + 1
     memory["iteracion"]   = strategy["iteracion"]

@@ -25,7 +25,7 @@ STATE_FILE = BASE_DIR / "viral_state.json"
 # ── Config ────────────────────────────────────────────────────────────────────
 VIRAL_THRESHOLD  = 45       # score mínimo para disparar publicación
 COOLDOWN_HOURS   = 4        # no publicar viral si ya se publicó hace < 4h
-MAX_PER_DAY      = 3        # máximo de virales extra por día (no saturar)
+MAX_PER_DAY      = 1        # máximo de virales extra por día (no saturar — repetición hundió el canal en nov-dic 2026)
 GEOS             = ["MX", "AR", "CO", "CL", "ES"]
 REPO             = "rennysegovia4-svg/iaaldia-automator"
 PUBLISH_WORKFLOW = "publish_short.yml"
@@ -336,7 +336,15 @@ def main():
 
     print("[4/4] Scoring...")
     candidates = []
+    try:
+        from dedup import recent_titles, find_repeat
+        _recent = recent_titles()
+    except Exception:
+        _recent, find_repeat = [], (lambda *a: None)
     for topic, data in trends.items():
+        # No repetir temas publicados en los últimos 7 días
+        if find_repeat(topic, _recent):
+            continue
         # No repetir temas ya publicados hoy
         if topic_id(topic) in state.get("published_topics", []):
             continue
