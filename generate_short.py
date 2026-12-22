@@ -396,12 +396,17 @@ def _build_hashtags(titulo: str) -> str:
     titulo_l = titulo.lower()
     tematicos = []
     # Detectar tema y agregar hashtags específicos
+    _words = set(re.findall(r"\w+", titulo_l))
     if any(w in titulo_l for w in ["terremoto","sismo","temblor","seísmo"]):
         tematicos = ["#Terremoto","#Sismo","#Temblor","#AlertaSismica"]
-    elif any(w in titulo_l for w in ["ia","inteligencia artificial","chatgpt","gemini","claude","robot","ai"]):
+    elif any(w in titulo_l for w in ["gta","grand theft auto","rockstar","vice city"]):
+        tematicos = ["#GTA6","#GTAVI","#RockstarGames","#Gaming"]
+    elif _NICHE_KEY == "chile_noticias" or any(w in _words for w in ["chile","chileno","chilena","chilenos","santiago"]):
+        tematicos = ["#Chile","#NoticiasChile","#ChileHoy","#Actualidad"]
+    elif ({"ia","ai","chatgpt","gemini","claude","robot"} & _words) or "inteligencia artificial" in titulo_l:
         tematicos = ["#InteligenciaArtificial","#IA","#ChatGPT","#Tecnologia"]
     elif any(w in titulo_l for w in ["futbol","fútbol","mundial","champions","messi","ronaldo","copa"]):
-        tematicos = ["#Futbol","#Mundial","#Champions","#DeportesLatam"]
+        tematicos = ["#Futbol","#Champions","#FutbolLatam","#DeportesLatam"]
     elif any(w in titulo_l for w in ["cripto","bitcoin","ethereum","crypto","inversión"]):
         tematicos = ["#Bitcoin","#Cripto","#Inversiones","#FinanzasPersonales"]
     elif any(w in titulo_l for w in ["política","elección","presidente","gobierno","congreso"]):
@@ -554,7 +559,7 @@ Tu trabajo: crear un Short de YouTube sobre este tema ahora mismo, con los datos
 RESPONDE JSON sin markdown:
 {{
   "titulo": "Título SEO+viral máx 60 chars — '{viral_topic}' en primeras 4 palabras + CAPS + emoji 😱🤯💰⚡",
-  "descripcion": "ESTRUCTURA SEO: LÍNEA 1 (≤120 chars): {viral_topic} — [dato o resultado clave]. LÍNEA 2 (LSI): 2-3 términos relacionados de búsqueda. LÍNEA 3: '¿Tú lo sabías? 👇'. Al final MÁXIMO 5 hashtags: #Shorts #Mundial2026 #{viral_topic.replace(' ','')[:15]} #Futbol #FutbolLatam",
+  "descripcion": "ESTRUCTURA SEO: LÍNEA 1 (≤120 chars): {viral_topic} — [dato o resultado clave]. LÍNEA 2 (LSI): 2-3 términos relacionados de búsqueda. LÍNEA 3: '¿Tú lo sabías? 👇'. Al final MÁXIMO 5 hashtags: #Shorts #{viral_topic.replace(' ','')[:15]} + 3 de estos: {_NICHE['hashtags']}",
   "pregunta_comentarios": "Pregunta provocadora sobre {viral_topic} para fijar como comentario",
   "tags": ["viral","noticias hoy","shorts","{viral_topic[:30]}","tendencias","colombia","venezuela","mexico","latam","breaking news"],
   "guion": "guión 180-220 palabras en modo breaking news — urgente, con datos, cierra con pregunta + invitación a comentar",
@@ -2244,6 +2249,11 @@ def update_channel_description(yt):
 
 # ── Main ───────────────────────────────────────────────────────────────────────
 def main():
+    # Pausa programada (strategy.json → "pausa_hasta"). FORCE_PUBLISH=1 la salta.
+    _pausa = _STRATEGY.get("pausa_hasta", "")
+    if _pausa and date.today().isoformat() < _pausa and os.environ.get("FORCE_PUBLISH") != "1":
+        print(f"⏸️  Publicación en pausa hasta {_pausa} — no se genera nada.")
+        return
     _viral_mode = bool(os.environ.get("VIRAL_TOPIC", "").strip())
     _viral_label = f" 🔥 MODO VIRAL: {os.environ.get('VIRAL_TOPIC','')[:40]}" if _viral_mode else ""
     print(f"\n{'='*60}")

@@ -30,8 +30,3 @@ jobs:
       - name: Ejecutar Analytics
         run: python -W ignore analytics.py
 
-      - name: Guardar token renovado
-        if: always()
-        run: |
-          NEW_TOKEN=$(base64 -w 0 token.json 2>/dev/null || base64 token.json)
-          echo "TOKEN_ACTUALIZADO=$NEW_TOKEN" >> $GITHUB_STEP_SUMMARY

@@ -167,7 +167,8 @@ GANCHO IDEAS:
             "https://www.marca.com/rss/portada.xml",
             "https://www.foxsports.com/rss-feeds",
             "https://feeds.bbci.co.uk/sport/football/rss.xml",
-            "https://www.mundodeportivo.com/rss/futbol/mundial.xml",
+            "https://www.mundodeportivo.com/rss/futbol",
+            "https://www.latercera.com/arc/outboundfeeds/rss/category/el-deportivo/?outputType=xml",
             "https://rss.nytimes.com/services/xml/rss/nyt/Soccer.xml",
         ],
         "pexels_queries": [
@@ -181,10 +182,11 @@ GANCHO IDEAS:
                  "deportes shorts","deporte viral","premier league","seleccion nacional",
                  "fichajes futbol","highlights futbol","gol viral","futbol shorts",
                  "champions league","laliga","futbol europeo"],
-        "hashtags": "#Deportes #Futbol #FutbolLatam #Shorts #Mundial2026",
+        "hashtags": "#Deportes #Futbol #FutbolLatam #Shorts #ChampionsLeague",
         "prompt_nicho": """Eres el periodista deportivo más riguroso y seguido de América Latina.
-CONTEXTO ACTUAL (julio 2026): Mundial 2026 en cuartos/semis/final + mercado de pases abierto.
-TEMA: Fútbol — Mundial 2026, transferencias, Champions League, resultados, estadísticas reales.
+CONTEXTO ACTUAL (temporada 2026-27): Champions League, ligas europeas, fútbol chileno y LATAM, mercado de invierno.
+El Mundial 2026 YA TERMINÓ (19-jul-2026): no lo uses como tema salvo que la noticia lo exija.
+TEMA: Fútbol — transferencias, Champions League, resultados, estadísticas reales.
 ENFOQUE: Hechos concretos con contexto histórico. No resúmenes, sino análisis con datos.
 ESTILO OBLIGATORIO:
 • Frases de 12-20 palabras. Fluidas, no telegráficas.
@@ -196,7 +198,7 @@ ANTI-ALUCINACIÓN — CRÍTICO:
 • Si no tienes el dato exacto, omitilo — no lo inventes ni estimes.
 • Si el VIRAL_CONTEXT incluye datos específicos, PRIORIZALOS y úsalos textualmente.
 GANCHOS PRIORITARIOS:
-• "[Jugador] MARCA doblete y [Selección] avanza al [fase] del Mundial"
+• "[Jugador] MARCA doblete y [Club] da un golpe en la Champions"
 • "[Club] FICHA a [Jugador]: el precio que nadie esperaba — [cifra real]"
 • "Champions League 2026-27: el grupo más difícil ya está confirmado"
 TONO: Autoridad periodística. Informativo, preciso, con el ritmo de quien sabe más que todos.
@@ -370,18 +372,111 @@ GANCHO IDEAS:
             "descripcion": "Herramientas IA gratuitas para ser más productivo en 2026. #Shorts #IA #Productividad #ChatGPT",
         },
     },
+
+    "gaming_gta": {
+        "nombre": "GTA al Día",
+        "rss_feeds": [
+            "https://news.google.com/rss/search?q=GTA+6+OR+%22GTA+VI%22+OR+Rockstar+Games&hl=es-419&gl=CL&ceid=CL:es-419",
+            "https://news.google.com/rss/search?q=GTA+6+when:3d&hl=en-US&gl=US&ceid=US:en",
+        ],
+        "pexels_queries": [
+            "gamer playing video games portrait",
+            "young man gaming headset talking camera",
+            "streamer talking to camera neon",
+            "woman gamer controller portrait",
+            "man reacting video game portrait",
+        ],
+        "tags": ["gta 6","gta vi","grand theft auto 6","gta 6 noticias","rockstar games","gta 6 secretos",
+                 "gta 6 gameplay","gta 6 easter egg","gta 6 online","gaming shorts","videojuegos latam","gta 6 español"],
+        "hashtags": "#GTA6 #GTAVI #RockstarGames #Gaming #Shorts",
+        "prompt_nicho": """Eres el creador de contenido gamer más informado de América Latina, experto en GTA.
+CONTEXTO ACTUAL: GTA 6 salió el 19 de noviembre de 2026 (PS5 y Xbox Series; PC aún sin fecha confirmada).
+TEMA: GTA 6 — noticias de Rockstar, secretos y easter eggs, récords de ventas, GTA Online, polémicas, actores y personajes.
+ENFOQUE: Lo que un jugador latino quiere saber HOY: un secreto concreto, una cifra, una polémica real.
+ESTILO OBLIGATORIO:
+• Frases cortas y con energía, como hablándole a un amigo que juega.
+• Cada oración aporta algo nuevo: nombre del personaje, lugar del mapa, cifra, fecha.
+ANTI-ALUCINACIÓN — CRÍTICO:
+• SOLO usa datos presentes en los titulares RSS o en el contexto proporcionado.
+• NUNCA inventes misiones, ubicaciones, trucos, cifras de ventas ni fechas.
+• No digas que algo está confirmado si la fuente dice rumor o filtración.
+GANCHOS PRIORITARIOS:
+• "El secreto de GTA 6 que el 90% de los jugadores no ha encontrado"
+• "Rockstar confirma [noticia real]: esto cambia GTA Online"
+• "GTA 6 ya vendió [cifra real]: el récord que nadie esperaba"
+TONO: Cercano, entusiasta, de jugador a jugador. Nada de spoilers grandes de la historia sin avisar.
+""",
+        "fallback": {
+            "titulo": "GTA 6: el detalle que casi nadie notó 🤯",
+            "guion": "GTA 6 lleva semanas en las consolas y todavía hay detalles que la mayoría de jugadores no ha visto. Rockstar escondió reacciones distintas en los personajes según la hora del día y el clima. Si llueve en Vice City, la gente corre a refugiarse y los conductores manejan distinto. Es parte de lo que hace que el mapa se sienta vivo. Y la comunidad sigue encontrando cosas nuevas cada día. Cuéntame en los comentarios cuál es el detalle que más te sorprendió. Sígueme para más noticias de GTA al día.",
+            "hook_texto": "El detalle de GTA 6 que casi nadie notó",
+            "descripcion": "Noticias, secretos y novedades de GTA 6 en español. #GTA6 #GTAVI #Shorts",
+        },
+    },
+
+    "chile_noticias": {
+        "nombre": "Chile al Día",
+        "rss_feeds": [
+            "https://news.google.com/rss?hl=es-419&gl=CL&ceid=CL:es-419",
+            "https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml",
+            "https://www.cooperativa.cl/noticias/site/tax/port/all/rss_3___1.xml",
+        ],
+        "pexels_queries": [
+            "news anchor speaking portrait",
+            "journalist talking camera portrait",
+            "woman reporter speaking camera",
+            "man explaining camera close up",
+            "presenter talking to camera studio",
+        ],
+        "tags": ["noticias chile","chile hoy","noticias chile hoy","actualidad chile","chile shorts",
+                 "santiago de chile","noticias de chile","chile 2026","ultima hora chile","chilenos"],
+        "hashtags": "#Chile #NoticiasChile #ChileHoy #Shorts",
+        "prompt_nicho": """Eres el periodista chileno más claro y confiable para la gente joven.
+TEMA: La noticia más relevante del día en Chile — economía del bolsillo (precios, bencina, sueldos, AFP),
+leyes que afectan a la gente, transporte, clima y emergencias, deporte chileno, cultura y espectáculos.
+ENFOQUE: Qué pasó, por qué le importa a un chileno común y qué cambia para él.
+ESTILO OBLIGATORIO:
+• Frases claras de 10-18 palabras, como contándoselo a un amigo.
+• Cada oración aporta un dato: cifra, fecha, comuna, institución, nombre.
+ANTI-ALUCINACIÓN Y NEUTRALIDAD — CRÍTICO:
+• SOLO usa datos presentes en los titulares RSS o en el contexto proporcionado.
+• NUNCA inventes cifras, citas, montos ni fechas.
+• En política: informa hechos, no tomes partido, no ataques a personas ni partidos.
+• En casos judiciales: usa "acusado", "investigado" o "querellado" — nunca des por culpable a nadie.
+• No conviertas tragedias ni víctimas en espectáculo.
+GANCHOS PRIORITARIOS:
+• "Desde [fecha] cambia [cosa cotidiana] en Chile: esto te afecta"
+• "[Cifra real]: el dato que explica [noticia]"
+• "Lo que nadie te explicó de [noticia del día]"
+TONO: Cercano, chileno (sin exagerar modismos), informativo y responsable.
+""",
+        "fallback": {
+            "titulo": "Lo que cambia en Chile esta semana 🇨🇱",
+            "guion": "Esta semana hay noticias en Chile que te pueden tocar el bolsillo y la rutina. Antes de compartir cualquier cifra que veas en redes, revisa que venga de una fuente oficial. Muchos datos que circulan están incompletos o sacados de contexto. Aquí vamos a contarte cada día lo más importante de Chile, con datos claros y sin exagerar. Si hay un tema que quieres que expliquemos, déjalo en los comentarios. Sígueme para noticias de Chile al día.",
+            "hook_texto": "Lo que cambia en Chile esta semana",
+            "descripcion": "Las noticias más importantes de Chile explicadas claro. #Chile #NoticiasChile #Shorts",
+        },
+    },
 }
 
 def get_niche(lang_code="es", learned_weights: dict = None):
     """
-    Canal 100% deportes.
-    Durante el Mundial (Jun 11 – Jul 19 2026) usa mundial_2026.
-    El resto del tiempo siempre deportes.
+    Elige el nicho del Short según los pesos de strategy.json.
+    NICHE_OVERRIDE (env) fuerza un nicho concreto. mundial_2026 solo durante el torneo.
     """
+    import os, random
+    forced = os.environ.get("NICHE_OVERRIDE", "").strip()
+    if forced in NICHES:
+        return forced, NICHES[forced]
     today = date.today()
     if _MUNDIAL_START <= today <= _MUNDIAL_END:
         return "mundial_2026", NICHES["mundial_2026"]
-    return "deportes", NICHES["deportes"]
+    weights = {k: float(v) for k, v in (learned_weights or {}).items()
+               if k in NICHES and k != "mundial_2026" and float(v) > 0}
+    if not weights:
+        return "deportes", NICHES["deportes"]
+    key = random.choices(list(weights), weights=list(weights.values()), k=1)[0]
+    return key, NICHES[key]
 
 def get_niche_by_key(key):
     return NICHES.get(key, NICHES["ia_noticias"])

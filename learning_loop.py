@@ -312,14 +312,14 @@ TAREA: Analiza todos los datos y genera un JSON de estrategia actualizada.
 RESPONDE SOLO este JSON:
 {{
   "niche_weights": {{
-    "deportes": 0.30,
-    "ia_noticias": 0.20,
-    "finanzas": 0.15,
-    "entretenimiento": 0.10,
-    "negocios_digitales": 0.10,
-    "productividad_ia": 0.08,
-    "cripto_inversiones": 0.05,
-    "politica_latam": 0.02
+    "deportes": 0.45,
+    "gaming_gta": 0.22,
+    "chile_noticias": 0.20,
+    "ia_noticias": 0.05,
+    "entretenimiento": 0.05,
+    "finanzas": 0.01,
+    "negocios_digitales": 0.01,
+    "politica_latam": 0.01
   }},
   "best_hooks": ["top 6 fórmulas de gancho basadas en los datos reales"],
   "avoid_hooks": ["3 patrones a evitar porque tuvieron bajos views"],
@@ -476,9 +476,15 @@ def run():
                 # El publish workflow no persiste memory.json, así que casi todos los
                 # videos llegan por aquí: usar el nicho que get_niche() asignó ese día.
                 nicho = "mundial_2026" if "2026-06-11" <= lv.get("published", "")[:10] <= "2026-07-19" else "deportes"
-                for n_key in ["finanzas","negocios","cripto","productividad"]:
-                    if n_key in lv["titulo"].lower():
-                        nicho = n_key; break
+                _t = lv["titulo"].lower()
+                if any(k in _t for k in ["gta", "grand theft auto", "rockstar", "vice city"]):
+                    nicho = "gaming_gta"
+                elif any(k in _t for k in ["chile", "chilen", "santiago", "#noticiaschile"]):
+                    nicho = "chile_noticias"
+                else:
+                    for n_key in ["finanzas","negocios","cripto","productividad"]:
+                        if n_key in _t:
+                            nicho = n_key; break
                 memory["videos"].append({**lv, "nicho": nicho, "hook_formula": "",
                                           "iteraciones_medido": 1})
 
@@ -537,7 +543,9 @@ def run():
     _w = strategy.get("niche_weights", {})
     for _dead in ("mundial_2026",):
         _w.pop(_dead, None)
-    _w["deportes"] = max(_w.get("deportes", 0), 0.6)
+    # Pisos mínimos: nichos nuevos (dic 2026) aún sin datos no deben quedar en 0
+    for _k, _floor in (("deportes", 0.40), ("gaming_gta", 0.20), ("chile_noticias", 0.20)):
+        _w[_k] = max(float(_w.get(_k, 0)), _floor)
     _tot = sum(_w.values()) or 1
     strategy["niche_weights"] = {k: round(v / _tot, 3) for k, v in _w.items()}
 

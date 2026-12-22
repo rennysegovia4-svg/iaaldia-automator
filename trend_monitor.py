@@ -44,6 +44,13 @@ NICHE_KEYWORDS = {
         "mundial","copa","champions","nba","nfl","tenis","fútbol","futbol","messi","ronaldo",
         "wimbledon","roland garros","us open","f1","fórmula 1","gol","partido","liga mx",
     ],
+    "gaming_gta": [
+        "gta","gta 6","gta vi","grand theft auto","rockstar","vice city","gta online",
+    ],
+    "chile_noticias": [
+        "chile","chileno","chilena","santiago","valparaíso","concepción","antofagasta",
+        "metro de santiago","carabineros","boric","kast","colo colo","universidad de chile",
+    ],
     "politica_latam": [
         "presidente","elecciones","gobierno","congreso","senado","ministro","política",
         "trump","milei","petro","sheinbaum","lula","xi jinping","putin",
@@ -222,6 +229,8 @@ def score_topic(topic, trend_data, yt_videos, rss_titles):
 
     # 2. Tiene niches relevantes para el canal
     niches = trend_data.get("niches", [])
+    if not niches and "CL" in countries:
+        niches = ["chile_noticias"]   # tendencia local de Chile sin otro nicho
     if niches:
         score += 20
         debug.append(f"nicho:{niches[0]}")

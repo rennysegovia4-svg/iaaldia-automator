@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
 """
-YouTube Long-Form Automator — IA al Día
-Videos educativos de 8-10 minutos sobre IA. RPM $3-15 vs $0.03 de Shorts.
-Pipeline: trending → script largo → TTS → 100+ imágenes IA → slideshow → YouTube
+Video largo semanal — IA al Día (v2, dic 2026)
+"Lo más importante de la semana": fútbol + GTA 6 + Chile, 7-9 minutos, horizontal 16:9.
+Objetivo: horas de reproducción (requisito de monetización: 4.000 h en videos largos).
+
+Pipeline: titulares de la semana (RSS de niches.py) → guion por capítulos (Gemini)
+          → TTS Edge Lorenzo → clips Pexels landscape por capítulo → subtítulos SRT
+          → miniatura 1280x720 → YouTube con capítulos (timestamps) en la descripción.
+
+DRY_RUN=1 → genera el video en ./out_long/ y NO sube nada.
 """
 
-import os, json, random, requests, subprocess, tempfile, time, math, feedparser
-import shutil, concurrent.futures, urllib.parse
+import os, json, random, requests, subprocess, tempfile, time, math, shutil, asyncio, re
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+import feedparser, edge_tts, imageio_ffmpeg
+from mutagen.mp3 import MP3
 from PIL import Image, ImageDraw, ImageFont
 from google import genai
 from google.oauth2.credentials import Credentials
@@ -16,544 +25,439 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
-import edge_tts, asyncio, imageio_ffmpeg
-from mutagen.mp3 import MP3
 
-import shutil as _shutil
-FFMPEG = _shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+from niches import NICHES
 
+def _pick_ffmpeg():
+    """Linux (Actions): ffmpeg del sistema. macOS: el primero que tenga libass + drawtext."""
+    import platform
+    if platform.system() == "Linux":
+        return shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+    for c in filter(None, [shutil.which("ffmpeg"), imageio_ffmpeg.get_ffmpeg_exe()]):
+        try:
+            out = subprocess.run([c, "-hide_banner", "-filters"], capture_output=True, timeout=5).stdout
+            if b"drawtext" in out and b"subtitles" in out:
+                return c
+        except Exception:
+            pass
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+FFMPEG         = _pick_ffmpeg()
 BASE_DIR       = Path(__file__).parent
 ENV_FILE       = BASE_DIR / ".env"
 CLIENT_SECRETS = BASE_DIR / "client_secrets.json"
 TOKEN_FILE     = BASE_DIR / "token.json"
 SCOPES         = ["https://www.googleapis.com/auth/youtube"]
 TTS_VOICE      = "es-CL-LorenzoNeural"
-FONT           = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-GEMINI_MODELS  = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+GEMINI_MODELS  = ["gemini-2.5-pro", "gemini-2.5-flash"]
+DRY_RUN        = os.environ.get("DRY_RUN", "") == "1"
+W, H           = 1920, 1080
 
-BG_DARK  = (8, 12, 28)
-BG_MID   = (14, 22, 54)
-CYAN     = (0, 220, 255)
-CYAN_DIM = (0, 140, 180)
-WHITE    = (255, 255, 255)
-GRAY     = (160, 175, 210)
+SECTIONS = [  # (clave de nicho, nombre del bloque, nº de titulares)
+    ("deportes",       "Fútbol",        14),
+    ("gaming_gta",     "GTA 6",         10),
+    ("chile_noticias", "Chile",         12),
+]
 
-AFFILIATES = (
-    "\n\n💡 Herramientas IA que recomiendo:\n"
-    "→ ChatGPT: https://chat.openai.com\n"
-    "→ Claude AI: https://claude.ai\n"
-    "→ Gemini: https://gemini.google.com\n"
-    "→ Perplexity: https://perplexity.ai"
-)
+CYAN, WHITE, GRAY = (0, 220, 255), (255, 255, 255), (170, 180, 205)
+BG_DARK, BG_MID   = (8, 12, 28), (14, 22, 54)
+
+
+def _font(bold=True):
+    for p in (["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+               "/System/Library/Fonts/Supplemental/Arial Bold.ttf"] if bold else
+              ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+               "/System/Library/Fonts/Supplemental/Arial.ttf"]):
+        if os.path.exists(p):
+            return p
+    return None
+
 
 def load_env():
     env = {}
-    with open(ENV_FILE) as f:
-        for line in f:
+    if ENV_FILE.exists():
+        for line in ENV_FILE.read_text().splitlines():
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
                 env[k.strip()] = v.strip()
+    env.update({k: v for k, v in os.environ.items() if k in ("GEMINI_API_KEY", "PEXELS_API_KEY")})
     return env
 
 ENV            = load_env()
 GEMINI_API_KEY = ENV["GEMINI_API_KEY"]
 PEXELS_API_KEY = ENV["PEXELS_API_KEY"]
 
-RSS_FEEDS = [
-    "https://venturebeat.com/category/ai/feed/",
-    "https://techcrunch.com/category/artificial-intelligence/feed/",
-    "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
-    "https://feeds.arstechnica.com/arstechnica/technology-lab",
-]
 
-FALLBACK_TOPICS = [
-    "cómo la inteligencia artificial está transformando el mundo del trabajo en 2026",
-    "las 10 herramientas de IA más poderosas disponibles hoy gratis",
-    "todo lo que debes saber sobre ChatGPT 5 y sus capacidades",
-    "cómo ganar dinero con inteligencia artificial desde casa en 2026",
-    "el futuro del trabajo con inteligencia artificial: qué empleos desaparecen",
-]
+# ── 1. Titulares de la semana ────────────────────────────────────────────────
+def _entry_date(e):
+    for k in ("published", "updated"):
+        if e.get(k):
+            try:
+                return parsedate_to_datetime(e[k])
+            except Exception:
+                pass
+    return None
 
-IMAGE_STYLES = [
-    "professional dark infographic, neon blue cyan, flat design, no text, vertical 9:16",
-    "futuristic tech visualization, dark background, glowing elements, minimal, vertical",
-    "modern educational diagram, navy background, bright cyan accents, geometric, vertical",
-    "digital art tech concept, dark purple blue gradient, clean, no words, vertical 9:16",
-    "data visualization abstract, dark theme, bright highlights, professional, vertical",
-]
-
-
-# ── Paso 1: Trending topic ────────────────────────────────────────────────────
-def get_trending_topic() -> str:
-    headlines = []
-    for url in RSS_FEEDS:
-        try:
-            feed = feedparser.parse(url)
-            for entry in feed.entries[:8]:
-                title = entry.get("title", "").strip()
-                if title and len(title) > 10:
-                    headlines.append(title)
-        except Exception:
-            continue
-
-    if not headlines:
-        return random.choice(FALLBACK_TOPICS)
-
-    client = genai.Client(api_key=GEMINI_API_KEY)
-    prompt = f"""Eres experto en contenido educativo viral de IA en español.
-
-Noticias recientes de IA:
-{chr(10).join(f'- {h}' for h in headlines[:15])}
-
-Selecciona el tema con más potencial para un VIDEO LARGO (8-10 min) educativo en YouTube en español LATAM.
-Debe ser un tema con suficiente profundidad para desarrollar 800-1000 palabras.
-Responde SOLO el tema (1 oración, sin comillas, máximo 20 palabras)."""
-
-    for model in GEMINI_MODELS:
-        try:
-            r = client.models.generate_content(model=model, contents=prompt)
-            topic = r.text.strip().strip('"').strip("'")
-            print(f"      Tema: {topic}")
-            return topic
-        except Exception as e:
-            if "429" in str(e):
+def weekly_headlines() -> dict:
+    cutoff = datetime.now(timezone.utc) - timedelta(days=7)
+    out = {}
+    for key, label, n in SECTIONS:
+        seen, items = set(), []
+        for url in NICHES[key]["rss_feeds"]:
+            try:
+                for e in feedparser.parse(url).entries[:25]:
+                    t = re.sub(r"\s+-\s+[^-]{2,40}$", "", e.get("title", "").strip())  # quita " - Medio"
+                    d = _entry_date(e)
+                    if len(t) < 15 or t.lower() in seen or (d and d < cutoff):
+                        continue
+                    seen.add(t.lower())
+                    items.append(t)
+            except Exception:
                 continue
-            time.sleep(10)
-    return random.choice(FALLBACK_TOPICS)
+        out[label] = items[: n * 2]
+        print(f"      {label}: {len(out[label])} titulares")
+    return out
 
 
-# ── Paso 2: Script largo (800-1000 palabras) ──────────────────────────────────
-def generate_long_script(topic: str) -> dict:
+# ── 2. Guion por capítulos ───────────────────────────────────────────────────
+def generate_script(headlines: dict) -> dict:
     client = genai.Client(api_key=GEMINI_API_KEY)
+    hoy = datetime.now().strftime("%d de %B de %Y")
+    blocks = "\n\n".join(f"[{k}]\n" + "\n".join(f"- {h}" for h in v) for k, v in headlines.items() if v)
+    prompt = f"""Eres el conductor de "IA al Día", un programa semanal en YouTube para jóvenes de Chile y LATAM.
+Hoy es {hoy}. Escribe el guion del RESUMEN SEMANAL: lo más importante de la semana en fútbol, GTA 6 y Chile.
 
-    prompt = f"""Eres un youtuber educativo sobre IA con 5 millones de suscriptores en LATAM. Creas videos profundos y bien investigados.
+TITULARES REALES DE LA SEMANA (única fuente de datos):
+{blocks}
 
-Crea un guión educativo COMPLETO para un video de YouTube de 8-10 minutos sobre: {topic}
+ESTRUCTURA (1.150-1.350 palabras en total, unos 8 minutos narrados):
+1. intro (60-80 palabras): gancho con la noticia más fuerte de la semana + qué viene en el video.
+2. capítulos: 6 a 8 capítulos, cada uno sobre UNA noticia distinta (150-190 palabras c/u).
+   Mezcla los tres temas; al menos 2 de fútbol, 2 de GTA 6 y 2 de Chile si hay titulares.
+   Cada capítulo: qué pasó → contexto → por qué importa → tu opinión breve.
+   Entre capítulos, una transición natural que mantenga la atención ("y ojo con lo que viene, porque…").
+3. cierre (60-80 palabras): pregunta para comentarios + invitación a suscribirse.
 
-ESTRUCTURA DEL VIDEO:
-1. HOOK (0-30s): Pregunta o dato impactante que engancha. 40-50 palabras.
-2. INTRODUCCIÓN (30s-1min): Presenta el tema y por qué importa. 80-100 palabras.
-3. DESARROLLO (1min-7min): 4-5 secciones con subtítulos. Cada sección 150-180 palabras.
-4. EJEMPLOS PRÁCTICOS: Casos reales, números, resultados concretos.
-5. CIERRE (7min-8min): Resumen + llamada a la acción. 80-100 palabras.
-
-ESTILO:
-- Voz conversacional, como si hablaras con un amigo inteligente
-- Incluye tu opinión personal ("yo creo", "en mi experiencia", "me sorprende que")
-- Datos y números concretos cuando sea posible
-- Oraciones cortas y dinámicas
-- Sin asteriscos, guiones ni símbolos
-- Español latinoamericano neutro
+REGLAS CRÍTICAS:
+- SOLO hechos presentes en los titulares. Nunca inventes cifras, resultados, citas ni fechas.
+  Si un titular es un rumor, dilo como rumor.
+- En política o casos judiciales: neutral, "acusado/investigado", sin tomar partido.
+- Voz conversacional, oraciones cortas, español latino neutro con toque chileno suave.
+- Sin asteriscos, emojis, guiones ni símbolos dentro de los textos narrados.
 
 SEO:
-- Título: keyword al inicio, 60-70 chars, 1 emoji, promete valor claro
-- 15 tags específicos de 2-3 palabras sobre IA
+- titulo: 55-70 caracteres, empieza con la noticia más buscada, 1 emoji al final.
+- 15 tags de 2-4 palabras (fútbol, GTA 6, noticias Chile).
 
-JSON exacto (sin markdown):
+Responde SOLO este JSON (sin markdown):
 {{
-  "titulo": "título SEO para video largo, keyword-first, emoji al final, 60-70 chars",
-  "descripcion": "Párrafo 1 (125 chars con keyword). Párrafo 2: índice del video (00:00 Intro\\n01:00 Sección 1\\netc.). #IA #InteligenciaArtificial #ChatGPT #Tecnologia #IaAlDia",
-  "tags": ["ia 2026", "inteligencia artificial completo", "chatgpt tutorial", "ia herramientas", "ia al dia", "tecnologia latina", "ia noticias", "futuro ia", "automatizacion ia", "ia español", "ia para todos", "ia trabajo", "ia gratis", "ia educacion", "ia tutorial"],
-  "guion": "guión completo 800-1000 palabras, listo para narrar en voz alta",
-  "keyword_video": "keyword en inglés para imágenes (artificial intelligence, technology, robot, data, future)"
+  "titulo": "...",
+  "descripcion_intro": "2-3 líneas: resumen del video con keywords",
+  "tags": ["..."],
+  "intro": "texto narrado",
+  "capitulos": [
+    {{"titulo": "título corto del capítulo (máx 45 chars)", "texto": "texto narrado",
+      "pexels_query": "2-4 palabras en inglés para clips de fondo (ej: soccer stadium crowd, video game controller, santiago chile city)"}}
+  ],
+  "cierre": "texto narrado"
 }}"""
-
-    response = None
+    last = None
     for model in GEMINI_MODELS:
         for attempt in range(3):
             try:
-                response = client.models.generate_content(model=model, contents=prompt)
-                break
+                r = client.models.generate_content(model=model, contents=prompt)
+                text = r.text.strip()
+                if "```" in text:
+                    text = next(p.strip().lstrip("json").strip() for p in text.split("```") if "{" in p)
+                data = json.loads(text[text.find("{"): text.rfind("}") + 1])
+                caps = []
+                for c in data.get("capitulos", []):
+                    # Gemini a veces renombra la clave del texto: tomar el string más largo
+                    longest = max((v for v in c.values() if isinstance(v, str)), key=len, default="")
+                    c["texto"] = c.get("texto") or longest
+                    if len(c["texto"].split()) >= 60:
+                        caps.append(c)
+                data["capitulos"] = caps
+                total = sum(len(c["texto"].split()) for c in caps) + len(str(data.get("intro", "")).split())
+                if len(caps) >= 4 and data.get("intro") and data.get("cierre") and total >= 1000:
+                    return data
+                last = f"guion corto ({total} palabras, {len(caps)} capítulos)"
+                prompt += (f"\n\nIMPORTANTE: el intento anterior quedó en {total} palabras. "
+                           "Necesito 7-8 capítulos de 160-190 palabras cada uno (mínimo 1.150 palabras en total).")
+                last = "pocos capítulos"
             except Exception as e:
+                last = e
                 if "429" in str(e):
                     break
-                if attempt < 2:
-                    time.sleep(15 * (attempt + 1))
-        if response:
-            break
-    if not response:
-        raise RuntimeError("Todos los modelos Gemini agotaron cuota")
-
-    text = response.text.strip()
-    if "```" in text:
-        for part in text.split("```"):
-            part = part.strip().lstrip("json").strip()
-            if part.startswith("{"):
-                text = part
-                break
-    return json.loads(text)
+                time.sleep(10 * (attempt + 1))
+    raise RuntimeError(f"No se pudo generar el guion: {str(last)[:200]}")
 
 
-# ── Paso 3: Audio TTS ─────────────────────────────────────────────────────────
-def _add_pauses(text: str) -> str:
-    text = text.replace(". ", "... ")
-    text = text.replace(", ", ",  ")
-    text = text.replace(" Y ", "  Y ")
-    text = text.replace(" Pero ", "  Pero ")
-    text = text.replace(" Ahora ", "  Ahora ")
-    text = text.replace(" Sin embargo ", "  Sin embargo ")
-    return text
-
-async def _tts_async(text: str, path: str):
-    communicate = edge_tts.Communicate(
-        _add_pauses(text), TTS_VOICE,
-        rate="-6%", pitch="-3Hz", volume="+10%"
-    )
-    await communicate.save(path)
-
-def generate_audio(text: str, path: str):
-    asyncio.run(_tts_async(text, path))
+def _clean(t: str) -> str:
+    return re.sub(r"[*#_~`|<>]", "", t).strip()
 
 
-# ── Paso 4: 100+ imágenes IA (1 cada 5 segundos) ─────────────────────────────
-def _build_prompt(words: list, keyword: str, idx: int) -> str:
-    segment = " ".join(words)[:80]
-    style   = IMAGE_STYLES[idx % len(IMAGE_STYLES)]
-    return f"{keyword}, {segment}, {style}"
+# ── 3. Audio (un MP3 por segmento → tiempos exactos de capítulos) ─────────────
+async def _tts(text, path):
+    await edge_tts.Communicate(text, TTS_VOICE, rate="-4%", pitch="-3Hz", volume="+10%").save(path)
 
-def _fetch_image(args):
-    idx, prompt, out_path, seed = args
-    try:
-        encoded = urllib.parse.quote(prompt)
-        url = (f"https://image.pollinations.ai/prompt/{encoded}"
-               f"?width=1080&height=1920&nologo=true&seed={seed}&model=flux")
-        r = requests.get(url, timeout=50)
-        if r.status_code == 200 and len(r.content) > 5000:
-            with open(out_path, "wb") as f:
-                f.write(r.content)
-            return out_path
-    except Exception:
-        pass
-    return None
+def build_audio(segments: list, tmp: str):
+    """segments: [(titulo_capitulo, texto)] → (audio_final, [(titulo, inicio_s)], [(texto, ini, fin)])"""
+    parts, chapters, timeline, t = [], [], [], 0.0
+    for i, (title, text) in enumerate(segments):
+        p = os.path.join(tmp, f"seg_{i:02d}.mp3")
+        for attempt in range(3):
+            try:
+                asyncio.run(_tts(text, p))
+                if os.path.getsize(p) > 1000:
+                    break
+            except Exception as e:
+                print(f"      TTS intento {attempt + 1} falló: {str(e)[:80]}")
+                time.sleep(5)
+        if not os.path.exists(p) or os.path.getsize(p) < 1000:
+            raise RuntimeError(f"TTS no generó audio para el segmento '{title}'")
+        d = MP3(p).info.length
+        chapters.append((title, t))
+        timeline.append((text, t, t + d))
+        parts.append(p)
+        t += d + 0.6  # pausa entre segmentos
+    silence = os.path.join(tmp, "sil.mp3")
+    subprocess.run([FFMPEG, "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", "0.6",
+                    "-c:a", "libmp3lame", "-b:a", "48k", silence], capture_output=True, check=True)
+    lst = os.path.join(tmp, "audio.txt")
+    with open(lst, "w") as f:
+        for p in parts:
+            f.write(f"file '{p}'\nfile '{silence}'\n")
+    out = os.path.join(tmp, "audio.mp3")
+    subprocess.run([FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", lst,
+                    "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", out], capture_output=True, check=True)
+    return out, chapters, timeline
 
-def _pexels_fallback(keyword: str, output_path: str, n_clips: int = 5) -> bool:
-    headers = {"Authorization": PEXELS_API_KEY}
-    queries = [keyword, "technology future", "artificial intelligence", "data science", "robot"]
-    clips, used_ids = [], set()
 
-    clip_dir = output_path + "_clips"
-    os.makedirs(clip_dir, exist_ok=True)
+# ── 4. Subtítulos SRT (frases de ~7 palabras repartidas por segmento) ────────
+def _ts(s):
+    h, rem = divmod(s, 3600); m, sec = divmod(rem, 60)
+    return f"{int(h):02d}:{int(m):02d}:{int(sec):02d},{int((sec % 1) * 1000):03d}"
 
-    for i, q in enumerate(queries[:n_clips]):
-        params = {"query": q, "orientation": "portrait", "size": "medium", "per_page": 15}
-        r = requests.get("https://api.pexels.com/videos/search", headers=headers, params=params)
-        videos = [v for v in r.json().get("videos", []) if v["id"] not in used_ids]
-        if not videos:
+def build_srt(timeline, path):
+    n, lines = 1, []
+    for text, a, b in timeline:
+        words = text.split()
+        if not words:
             continue
-        video = random.choice(videos[:8])
-        used_ids.add(video["id"])
-        files = sorted(video["video_files"], key=lambda x: x.get("width", 0))
-        dl    = requests.get(files[-1]["link"], stream=True)
-        path  = os.path.join(clip_dir, f"clip_{i}.mp4")
-        with open(path, "wb") as f:
-            for chunk in dl.iter_content(chunk_size=8192):
-                f.write(chunk)
-        clips.append(path)
-
-    if not clips:
-        shutil.rmtree(clip_dir, ignore_errors=True)
-        return False
-
-    n = len(clips)
-    inputs = []
-    for c in clips:
-        inputs += ["-i", c]
-    filt = "".join(
-        f"[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[v{i}];"
-        for i in range(n)
-    )
-    filt += "".join(f"[v{i}]" for i in range(n))
-    filt += f"concat=n={n}:v=1:a=0[vout]"
-    cmd = [FFMPEG, "-y", *inputs,
-           "-filter_complex", filt, "-map", "[vout]",
-           "-c:v", "libx264", "-preset", "fast", "-crf", "23", "-stream_loop", "-1",
-           output_path]
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    shutil.rmtree(clip_dir, ignore_errors=True)
-    return result.returncode == 0
-
-def generate_background(guion: str, keyword: str, duration: float, tmp_dir: str) -> str:
-    img_dir = os.path.join(tmp_dir, "slides")
-    os.makedirs(img_dir, exist_ok=True)
-
-    # 1 imagen cada 5 segundos para video largo
-    n_slides   = max(20, int(duration / 5))
-    words      = guion.split()
-    chunk_size = max(1, len(words) // n_slides)
-    chunks     = [words[i:i+chunk_size] for i in range(0, len(words), chunk_size)][:n_slides]
-
-    tasks = [
-        (i, _build_prompt(chunk, keyword, i),
-         os.path.join(img_dir, f"slide_{i:03d}.jpg"),
-         random.randint(1, 99999))
-        for i, chunk in enumerate(chunks)
-    ]
-
-    print(f"      Generando {len(tasks)} imágenes IA en paralelo...")
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-        results = list(ex.map(_fetch_image, tasks))
-
-    image_paths = [p for p in results if p and os.path.exists(p)]
-
-    if len(image_paths) >= 15:
-        print(f"      {len(image_paths)}/{len(tasks)} imágenes generadas ✓")
-        secs_per = duration / len(image_paths)
-        concat   = os.path.join(tmp_dir, "slides.txt")
-        with open(concat, "w") as f:
-            for p in image_paths:
-                f.write(f"file '{p}'\n")
-                f.write(f"duration {secs_per:.3f}\n")
-            f.write(f"file '{image_paths[-1]}'\n")
-
-        slideshow = os.path.join(tmp_dir, "slideshow.mp4")
-        cmd = [
-            FFMPEG, "-y",
-            "-f", "concat", "-safe", "0", "-i", concat,
-            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,format=yuv420p",
-            "-c:v", "libx264", "-preset", "fast", "-crf", "23", "-r", "30",
-            slideshow
-        ]
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        if result.returncode == 0:
-            return slideshow
-
-    print("      Pollinations limitado, usando Pexels fallback...")
-    pexels_path = os.path.join(tmp_dir, "background.mp4")
-    _pexels_fallback(keyword, pexels_path, n_clips=5)
-    return pexels_path
+        per = (b - a) / len(words)
+        for i in range(0, len(words), 7):
+            chunk = words[i:i + 7]
+            s, e = a + i * per, a + (i + len(chunk)) * per
+            lines.append(f"{n}\n{_ts(s)} --> {_ts(e)}\n{' '.join(chunk)}\n")
+            n += 1
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
 
 
-# ── Paso 5: Captions animadas ─────────────────────────────────────────────────
-def estimate_captions(script: str, duration: float) -> list:
-    words         = script.split()
-    time_per_word = (duration - 1.0) / max(len(words), 1)
-    phrases, i    = [], 0
-    while i < len(words):
-        chunk  = words[i:i+5]
-        phrase = " ".join(chunk)
-        start  = 0.5 + i * time_per_word
-        end    = 0.5 + (i + len(chunk)) * time_per_word
-        phrases.append((phrase, start, end))
-        i += 5
-    return phrases
-
-def build_caption_filter(phrases: list) -> str:
-    filters = []
-    for text, start, end in phrases:
-        safe = (text.replace("'","").replace('"',"")
-                    .replace("\\","").replace("%","")
-                    .replace(":","").replace("\n"," "))[:40]
-        filters.append(
-            f"drawtext=fontfile='{FONT}':text='{safe}'"
-            f":fontcolor=white:fontsize=60"
-            f":x=(w-text_w)/2:y=h-260"
-            f":box=1:boxcolor=black@0.6:boxborderw=14"
-            f":enable='between(t,{start:.2f},{end:.2f})'"
-        )
-    return ",".join(filters)
-
-
-# ── Paso 6: Ensamblar video ───────────────────────────────────────────────────
-def create_video(audio_path: str, bg_path: str, output_path: str, script_text: str = ""):
-    duration = MP3(audio_path).info.length + 0.5
-    is_slideshow = "slideshow" in bg_path
-
-    vf_base = "eq=contrast=1.1:brightness=-0.01:saturation=1.2"
-    if not is_slideshow:
-        vf_base = ("scale=1188:2112:force_original_aspect_ratio=increase,"
-                   "crop=1080:1920," + vf_base)
-
-    vf = vf_base
-    if script_text:
-        phrases    = estimate_captions(script_text, duration)
-        cap_filter = build_caption_filter(phrases)
-        if cap_filter:
-            vf += "," + cap_filter
-
-    cmd = [
-        FFMPEG, "-y",
-        "-i", bg_path,
-        "-i", audio_path,
-        "-t", str(duration),
-        "-vf", vf,
-        "-c:v", "libx264", "-preset", "fast", "-crf", "20",
-        "-c:a", "aac", "-b:a", "192k",
-        "-shortest", "-movflags", "+faststart",
-        output_path
-    ]
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode != 0:
-        raise RuntimeError(f"FFmpeg error: {result.stderr[-400:]}")
-
-
-# ── Miniatura ─────────────────────────────────────────────────────────────────
-def create_thumbnail(title: str, output_path: str):
-    W, H = 1280, 720
-    img  = Image.new("RGB", (W, H), BG_DARK)
-    draw = ImageDraw.Draw(img)
-
-    lerp = lambda c1, c2, t: tuple(int(c1[i]+(c2[i]-c1[i])*t) for i in range(3))
-    for x in range(W):
-        draw.line([(x,0),(x,H)], fill=lerp(BG_DARK, BG_MID, x/W*0.9))
-
-    random.seed(hash(title) % 9999)
-    nodes = [(random.randint(0,W), random.randint(0,H)) for _ in range(40)]
-    for i,(x1,y1) in enumerate(nodes):
-        for x2,y2 in nodes[i+1:i+3]:
-            if math.sqrt((x2-x1)**2+(y2-y1)**2) < 250:
-                draw.line([(x1,y1),(x2,y2)], fill=(0,50,80), width=1)
-    for x,y in nodes:
-        draw.ellipse([x-3,y-3,x+3,y+3], fill=CYAN_DIM)
-
-    draw.rectangle([0,0,12,H], fill=CYAN)
-
+# ── 5. Fondo: clips Pexels landscape por capítulo ─────────────────────────────
+def _pexels_clips(query, n, used):
     try:
-        f_logo  = ImageFont.truetype(FONT, 40)
-        f_title = ImageFont.truetype(FONT, 68)
-        f_sub   = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 34)
-    except:
-        f_logo = f_title = f_sub = ImageFont.load_default()
+        r = requests.get("https://api.pexels.com/videos/search",
+                         headers={"Authorization": PEXELS_API_KEY},
+                         params={"query": query, "orientation": "landscape", "per_page": 15}, timeout=20)
+        vids = [v for v in r.json().get("videos", []) if v["id"] not in used and v.get("duration", 0) >= 5]
+    except Exception:
+        return []
+    random.shuffle(vids)
+    out = []
+    for v in vids[:n]:
+        files = [f for f in v["video_files"] if f.get("width") and 1280 <= f["width"] <= 2560] or v["video_files"]
+        f = min(files, key=lambda x: abs((x.get("width") or 0) - 1920))
+        used.add(v["id"])
+        out.append(f["link"])
+    return out
 
-    draw.text((30,28), "IA", font=f_logo, fill=WHITE)
-    draw.text((82,28), "al Día", font=f_logo, fill=CYAN)
-    draw.rectangle([30,88,320,91], fill=CYAN)
+def build_background(chapters, timeline, tmp):
+    used, segs = set(), []
+    fallback = ["soccer stadium crowd", "video game controller", "santiago chile city", "news studio"]
+    for idx, ((title, start), (_, a, b)) in enumerate(zip(chapters, timeline)):
+        q = CHAPTER_QUERIES[idx] if idx < len(CHAPTER_QUERIES) else random.choice(fallback)
+        need = max(1, math.ceil((b - a + 0.6) / 7))
+        links = _pexels_clips(q, min(need, 4), used) or _pexels_clips(random.choice(fallback), min(need, 4), used)
+        if not links:
+            continue
+        per = (b - a + 0.6) / len(links)
+        for j, link in enumerate(links):
+            raw = os.path.join(tmp, f"raw_{idx:02d}_{j}.mp4")
+            seg = os.path.join(tmp, f"bg_{idx:02d}_{j}.mp4")
+            try:
+                with requests.get(link, stream=True, timeout=60) as dl, open(raw, "wb") as f:
+                    for c in dl.iter_content(1 << 16):
+                        f.write(c)
+            except Exception:
+                continue
+            r = subprocess.run([FFMPEG, "-y", "-stream_loop", "-1", "-i", raw, "-t", f"{per:.2f}", "-an",
+                                "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                                       "fps=30,eq=brightness=-0.06:saturation=1.1,format=yuv420p",
+                                "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", seg],
+                               capture_output=True, text=True)
+            os.remove(raw)
+            if r.returncode == 0:
+                segs.append(seg)
+    if not segs:
+        raise RuntimeError("Pexels no devolvió clips para el fondo")
+    lst = os.path.join(tmp, "bg.txt")
+    Path(lst).write_text("".join(f"file '{s}'\n" for s in segs))
+    out = os.path.join(tmp, "background.mp4")
+    subprocess.run([FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out],
+                   capture_output=True, check=True)
+    return out
 
-    clean_title = title
-    for emoji in ["🤯","🔥","💡","😱","⚠️","🚀","🤖"]:
-        clean_title = clean_title.replace(emoji, "")
-    clean_title = clean_title.strip()
+CHAPTER_QUERIES = []
 
-    words  = clean_title.split()
-    lines, line = [], []
-    for w in words:
-        line.append(w)
-        if len(" ".join(line)) > 24:
-            lines.append(" ".join(line[:-1]))
-            line = [w]
-    if line:
-        lines.append(" ".join(line))
-    lines   = lines[:3]
-    y_start = H//2 - len(lines)*48
+
+# ── 6. Ensamblar ──────────────────────────────────────────────────────────────
+def assemble(bg, audio, srt, chapters, out):
+    duration = MP3(audio).info.length
+    font = _font()
+    fontdir = os.path.dirname(font) if font else ""
+    srt_esc = srt.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+    style = ("FontName=DejaVu Sans,Bold=1,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
+             "BorderStyle=1,Outline=2,Shadow=1,MarginV=40")
+    vf = [f"subtitles='{srt_esc}'" + (f":fontsdir='{fontdir}'" if fontdir else "") + f":force_style='{style}'"]
+    ff = f"fontfile='{font}':" if font else ""
+    # Branding fijo + título del capítulo actual arriba a la izquierda
+    vf.append(f"drawbox=x=0:y=0:w=iw:h=110:color=black@0.45:t=fill")
+    vf.append(f"drawtext={ff}text='IA al Dia':fontsize=40:fontcolor=white:x=40:y=34")
+    vf.append(f"drawbox=x=40:y=84:w=180:h=4:color=0x00DCFF:t=fill")
+    ends = [c[1] for c in chapters[1:]] + [duration + 1]
+    for (title, start), end in zip(chapters, ends):
+        safe = re.sub(r"[':\\%,]", "", title)[:48]
+        vf.append(f"drawtext={ff}text='{safe}':fontsize=34:fontcolor=0x00DCFF:x=w-tw-40:y=40"
+                  f":enable='between(t,{start:.2f},{end:.2f})'")
+    cmd = [FFMPEG, "-y", "-stream_loop", "-1", "-i", bg, "-i", audio, "-t", f"{duration:.2f}",
+           "-map", "0:v", "-map", "1:a", "-vf", ",".join(vf),
+           "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-c:a", "aac", "-b:a", "160k",
+           "-movflags", "+faststart", out]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"FFmpeg ensamblado: {r.stderr[-600:]}")
+    return duration
+
+
+# ── 7. Miniatura ──────────────────────────────────────────────────────────────
+def create_thumbnail(title, path):
+    TW, TH = 1280, 720
+    img = Image.new("RGB", (TW, TH), BG_DARK)
+    d = ImageDraw.Draw(img)
+    for x in range(TW):
+        t = x / TW
+        d.line([(x, 0), (x, TH)], fill=tuple(int(BG_DARK[i] + (BG_MID[i] - BG_DARK[i]) * t) for i in range(3)))
+    d.rectangle([0, 0, 14, TH], fill=CYAN)
+    fb, fr = _font(True), _font(False)
+    f_logo = ImageFont.truetype(fb, 42) if fb else ImageFont.load_default()
+    f_tit  = ImageFont.truetype(fb, 76) if fb else ImageFont.load_default()
+    f_sub  = ImageFont.truetype(fr, 34) if fr else ImageFont.load_default()
+    d.text((40, 30), "IA al Día", font=f_logo, fill=WHITE)
+    d.rectangle([40, 86, 250, 90], fill=CYAN)
+    d.text((TW - 40, 30), "RESUMEN SEMANAL", font=f_logo, fill=CYAN, anchor="ra")
+    clean = re.sub(r"[^\w\sáéíóúñÁÉÍÓÚÑ¿?¡!:,.0-9]", "", title).strip().upper()
+    lines, cur = [], ""
+    for w in clean.split():
+        if len(cur + " " + w) > 22 and cur:
+            lines.append(cur); cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    lines = (lines + [cur])[:3]
+    y0 = TH // 2 - len(lines) * 45 + 10
     for i, ln in enumerate(lines):
-        draw.text((W//2, y_start+i*88), ln, font=f_title,
-                  fill=WHITE, anchor="mm", stroke_width=3, stroke_fill=BG_DARK)
-
-    emojis = [c for c in title if ord(c) > 127000]
-    if emojis:
-        draw.text((W-100, H//2), emojis[0], font=f_title, fill=CYAN, anchor="mm")
-
-    draw.rectangle([30,H-75,W-30,H-72], fill=CYAN)
-    draw.text((W//2,H-44), "IA al Día • Educación sobre Inteligencia Artificial",
-              font=f_sub, fill=GRAY, anchor="mm")
-    img.save(output_path)
+        d.text((TW // 2, y0 + i * 92), ln, font=f_tit, fill=WHITE if i else CYAN, anchor="mm",
+               stroke_width=4, stroke_fill=BG_DARK)
+    d.rectangle([40, TH - 78, TW - 40, TH - 75], fill=CYAN)
+    d.text((TW // 2, TH - 44), "Fútbol • GTA 6 • Chile", font=f_sub, fill=GRAY, anchor="mm")
+    img.save(path)
 
 
-def upload_thumbnail(youtube, video_id: str, thumb_path: str):
-    try:
-        youtube.thumbnails().set(
-            videoId=video_id,
-            media_body=MediaFileUpload(thumb_path, mimetype="image/png")
-        ).execute()
-        print("      Miniatura aplicada ✓")
-    except Exception as e:
-        print(f"      Miniatura omitida: {str(e)[:60]}")
-
-
-# ── Auth YouTube ──────────────────────────────────────────────────────────────
+# ── 8. YouTube ────────────────────────────────────────────────────────────────
 def get_youtube_client():
-    creds = None
-    if TOKEN_FILE.exists():
-        creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+    creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES) if TOKEN_FILE.exists() else None
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
-            flow  = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRETS), SCOPES)
-            creds = flow.run_local_server(port=0)
+            creds = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRETS), SCOPES).run_local_server(port=0)
         TOKEN_FILE.write_text(creds.to_json())
     return build("youtube", "v3", credentials=creds)
 
-
-def upload_to_youtube(youtube, video_path: str, title: str,
-                      description: str, tags: list) -> str:
-    body = {
-        "snippet": {
-            "title": title,
-            "description": description,
-            "tags": tags + ["inteligenciaartificial", "tecnologia", "ia", "iaaldia", "educacion"],
-            "categoryId": "27",  # Educación (mayor RPM que Entretenimiento)
-            "defaultLanguage": "es",
-        },
-        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
-    }
-    media   = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
-    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
-    response = None
-    while response is None:
-        status, response = request.next_chunk()
-        if status:
-            print(f"  Subiendo... {int(status.progress()*100)}%", end="\r")
-    print()
-    return response["id"]
+def upload(yt, video, title, desc, tags, thumb):
+    body = {"snippet": {"title": title[:100], "description": desc[:4900], "tags": tags[:30],
+                        "categoryId": "25", "defaultLanguage": "es", "defaultAudioLanguage": "es"},
+            "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+    req = yt.videos().insert(part="snippet,status", body=body,
+                             media_body=MediaFileUpload(video, mimetype="video/mp4", resumable=True))
+    resp = None
+    while resp is None:
+        _, resp = req.next_chunk()
+    vid = resp["id"]
+    try:
+        yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(thumb, mimetype="image/png")).execute()
+    except Exception as e:
+        print(f"      Miniatura omitida: {str(e)[:80]}")
+    return vid
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+def _fmt(s):
+    s = int(s); return f"{s // 60:02d}:{s % 60:02d}" if s < 3600 else f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}"
+
+
 def main():
-    print(f"\n{'='*52}")
-    print(f"  IA al Día LONG — {datetime.now().strftime('%Y-%m-%d %H:%M')}")
-    print(f"{'='*52}\n")
-
+    print(f"\n{'=' * 56}\n  IA al Día — RESUMEN SEMANAL {datetime.now():%Y-%m-%d %H:%M}"
+          f"{'  [DRY RUN]' if DRY_RUN else ''}\n{'=' * 56}\n")
     with tempfile.TemporaryDirectory() as tmp:
-        audio_path  = os.path.join(tmp, "audio.mp3")
-        output_path = os.path.join(tmp, "video.mp4")
-        thumb_path  = os.path.join(tmp, "thumbnail.png")
+        print("[1/7] Titulares de la semana...")
+        heads = weekly_headlines()
+        if sum(len(v) for v in heads.values()) < 8:
+            raise RuntimeError("Muy pocos titulares para el resumen semanal")
 
-        print("[1/6] Buscando tema para video largo...")
-        topic = get_trending_topic()
+        print("[2/7] Guion por capítulos (Gemini)...")
+        sc = generate_script(heads)
+        caps = sc["capitulos"][:8]
+        segments = ([("Intro", _clean(sc["intro"]))] +
+                    [(_clean(c["titulo"]), _clean(c["texto"])) for c in caps] +
+                    [("Cierre", _clean(sc["cierre"]))])
+        CHAPTER_QUERIES[:] = (["news studio presenter"] + [c.get("pexels_query", "news") for c in caps] +
+                              ["city night lights"])
+        print(f"      {sc['titulo']} | {len(caps)} capítulos | "
+              f"{sum(len(t.split()) for _, t in segments)} palabras")
 
-        print("[2/6] Generando script educativo (800-1000 palabras)...")
-        script = generate_long_script(topic)
-        print(f"      Título: {script['titulo']}")
-        word_count = len(script['guion'].split())
-        print(f"      Palabras: {word_count}")
+        print("[3/7] Narración...")
+        audio, chapters, timeline = build_audio(segments, tmp)
+        print(f"      Duración: {MP3(audio).info.length / 60:.1f} min")
 
-        print("[3/6] Generando narración TTS...")
-        generate_audio(script["guion"], audio_path)
-        duration = MP3(audio_path).info.length + 0.5
-        print(f"      Duración: {duration/60:.1f} minutos")
+        print("[4/7] Subtítulos...")
+        srt = os.path.join(tmp, "subs.srt"); build_srt(timeline, srt)
 
-        print(f"[4/6] Generando fondo con imágenes IA...")
-        bg_path = generate_background(
-            script["guion"], script.get("keyword_video", ""), duration, tmp
-        )
+        print("[5/7] Fondo Pexels por capítulo...")
+        bg = build_background(chapters, timeline, tmp)
 
-        print("[5/6] Ensamblando video...")
-        create_video(audio_path, bg_path, output_path, script["guion"])
+        print("[6/7] Ensamblando 1920x1080...")
+        out = os.path.join(tmp, "video.mp4")
+        duration = assemble(bg, audio, srt, chapters, out)
+        thumb = os.path.join(tmp, "thumb.png"); create_thumbnail(sc["titulo"], thumb)
 
-        print("[5/6] Generando miniatura...")
-        create_thumbnail(script["titulo"], thumb_path)
+        chap_txt = "\n".join(f"{_fmt(0 if i == 0 else s)} {t}" for i, (t, s) in enumerate(chapters))
+        desc = (f"{sc.get('descripcion_intro', '')}\n\n⏱️ Capítulos\n{chap_txt}\n\n"
+                "🔔 Cada semana, lo más importante de fútbol, GTA 6 y Chile en un solo video.\n"
+                "📲 Y todos los días, Shorts con lo último: https://youtube.com/@iaaldia-i\n\n"
+                "⚠️ Video producido con asistencia de IA a partir de titulares de medios. "
+                "Verifica siempre en las fuentes oficiales.\n\n#Futbol #GTA6 #NoticiasChile #ResumenSemanal")
 
-        descripcion_final = (
-            script["descripcion"]
-            + AFFILIATES
-            + "\n\n━━━━━━━━━━━━━━━━\n"
-            "🤖 IA al Día — Noticias y educación sobre inteligencia artificial para LATAM.\n"
-            "⚠️ Contenido creado con asistencia de IA con fines educativos e informativos.\n"
-            "📩 Contacto: iaaldia@gmail.com"
-        )
+        if DRY_RUN:
+            dst = BASE_DIR / "out_long"; dst.mkdir(exist_ok=True)
+            shutil.copy(out, dst / "video.mp4"); shutil.copy(thumb, dst / "thumb.png")
+            (dst / "descripcion.txt").write_text(f"{sc['titulo']}\n\n{desc}\n\nTAGS: {', '.join(sc['tags'])}")
+            print(f"\n  DRY RUN listo ({duration / 60:.1f} min) → {dst}")
+            return
 
-        print("[6/6] Subiendo a YouTube...")
-        youtube  = get_youtube_client()
-        video_id = upload_to_youtube(
-            youtube, output_path,
-            script["titulo"], descripcion_final, script["tags"]
-        )
-        upload_thumbnail(youtube, video_id, thumb_path)
-
-    print(f"\n  Video publicado: https://youtube.com/watch?v={video_id}")
-    print(f"  Título: {script['titulo']}")
-    print(f"  Duración: {duration/60:.1f} min\n")
+        print("[7/7] Subiendo a YouTube...")
+        vid = upload(get_youtube_client(), out, sc["titulo"], desc, sc["tags"], thumb)
+        print(f"\n  Publicado: https://youtube.com/watch?v={vid} ({duration / 60:.1f} min)")
 
 
 if __name__ == "__main__":
