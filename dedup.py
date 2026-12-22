@@ -70,6 +70,8 @@ def recent_titles(days: int = DEDUP_DAYS) -> list:
             pub = datetime.fromisoformat(v["published"].replace("Z", "+00:00"))
         except Exception:
             continue
+        if pub.tzinfo is None:
+            pub = pub.replace(tzinfo=timezone.utc)
         if pub >= cutoff:
             out.append(v.get("titulo", ""))
     return out
