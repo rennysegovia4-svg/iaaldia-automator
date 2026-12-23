@@ -4,12 +4,13 @@ on:
   schedule:
     - cron: '0 23 * * *'   # 7PM Chile/6PM Colombia — Short ES (horario pico LATAM)
     - cron: '0 15 * * 1'   # 11AM Chile lunes — Video largo ES
+    - cron: '0 16 * * *'   # 1PM Chile — Historia animada ES
     - cron: '0 14 * * *'   # 10AM Chile — Short EN (canal inglés)
     - cron: '0 20 * * *'   # 4PM Chile  — Short EN (canal inglés)
   workflow_dispatch:
     inputs:
       tipo:
-        description: 'Tipo: short, largo, short_en'
+        description: 'Tipo: short, largo, short_en, historia'
         required: false
         default: 'short'
       viral_topic:
@@ -93,6 +94,8 @@ jobs:
           TIKTOK_ACCESS_TOKEN:     ${{ secrets.TIKTOK_ACCESS_TOKEN }}
           INSTAGRAM_USER_ID:       ${{ secrets.INSTAGRAM_USER_ID }}
           INSTAGRAM_ACCESS_TOKEN:  ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN:      ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:        ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           set -o pipefail
           python -W ignore generate_short.py 2>&1 | tee /tmp/short_output.txt
@@ -114,6 +117,52 @@ jobs:
               -d "text=🎬 <b>Short publicado!</b>%0A%0A${YT_URL}"
           fi
 
+
+  # ── Historia animada (diaria) ───────────────────────────────────────────────
+  publicar_historia:
+    name: "Historia ES"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    if: >
+      (github.event_name == 'schedule' && github.event.schedule == '0 16 * * *') ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.tipo == 'historia')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --fix-missing ffmpeg fonts-dejavu-core
+          pip install google-genai google-auth google-auth-oauthlib google-api-python-client edge-tts requests imageio-ffmpeg mutagen Pillow numpy
+      - name: Restaurar credenciales
+        run: |
+          echo "${{ secrets.CLIENT_SECRETS_JSON }}" | base64 -d > client_secrets.json
+          echo "${{ secrets.TOKEN_JSON }}"          | base64 -d > token.json
+          echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> .env
+      - name: Generar y publicar historia
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -o pipefail
+          python -W ignore generate_historia.py 2>&1 | tee /tmp/historia_output.txt
+      - name: Guardar historias publicadas
+        if: success()
+        run: |
+          git config user.name  "IA al Día Bot"
+          git config user.email "bot@iaaldia.ai"
+          git add historias_publicadas.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: historia publicada [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:main && break
+            sleep 5
+          done
 
   # ── Video Largo (lunes) ─────────────────────────────────────────────────────
   publicar_largo:

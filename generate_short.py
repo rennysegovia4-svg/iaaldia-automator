@@ -2373,6 +2373,12 @@ def main():
         video_id = upload_video(yt, output_path, script["titulo"], desc_final, script["tags"])
         upload_thumb(yt, video_id, thumb_path)
         _pin_engagement_comment(yt, video_id, script.get("pregunta_comentarios", ""))
+        try:
+            from telegram_send import send_video_for_tiktok
+            send_video_for_tiktok(output_path, script["titulo"], script.get("descripcion", "")[:300],
+                                  _NICHE.get("hashtags", "#Shorts"))
+        except Exception as e:
+            print(f"      Telegram TikTok: {str(e)[:60]}")
 
         credits   = update_credits(used_tts, used_imagen, used_pro)
         remaining = CREDIT_TOTAL - credits["spent"]
